@@ -1,0 +1,567 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Java ExecutorService | Interactive Learning Lab</title><style>
+:root{--bg:#f4f7fb;--paper:#fff;--ink:#172c42;--muted:#506579;--line:#d8e1eb;--nav:#142b43;--blue:#1263ad;--bluebg:#e8f2ff;--green:#12724b;--greenbg:#e2f5eb;--amber:#89530a;--amberbg:#fff1d6;--violet:#6942b6;--violetbg:#f1eaff;--red:#a42e33;--redbg:#fde8e8;--code:#12263b}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:18px}body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg)}a{color:var(--blue)}button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:9px 13px;border-radius:8px;font-weight:650}button:hover{border-color:var(--blue)}button:disabled{opacity:.4;cursor:default}button.primary,button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e49d37;outline-offset:3px}nav{position:fixed;inset:0 auto 0 0;width:260px;background:var(--nav);color:#fff;padding:22px 18px;overflow-y:auto}nav h2{font-size:19px;margin:0 0 5px}nav p{font-size:13px;color:#b7d0e7;margin:0 0 17px}nav a{display:block;color:#dceaf8;text-decoration:none;padding:7px 9px;border-radius:6px;font-size:14px}nav a:hover,nav a.active{background:#285275;color:white}nav .navfoot{margin-top:18px;border-top:1px solid #3a566e;padding-top:15px}main{margin-left:260px;max-width:1320px;padding:28px 42px 80px}header{background:linear-gradient(125deg,#142b43,#235c86);color:#fff;padding:35px 38px;border-radius:16px;margin-bottom:24px}header h1{font-size:clamp(30px,4vw,48px);line-height:1.12;letter-spacing:-1px;margin:10px 0 14px}header p{max-width:720px;color:#d9e8f5;margin:0 0 15px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:1.8px;color:var(--blue)}header .eyebrow{color:#a5d7ff}section{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:28px;margin:20px 0;scroll-margin-top:14px}h2{font-size:28px;line-height:1.25;margin:6px 0 12px;letter-spacing:-.5px}h3{font-size:20px;margin:28px 0 10px}h4{margin:12px 0 5px}p{margin:8px 0 15px}.lead{color:var(--muted);font-size:17px}.note{border-left:4px solid var(--blue);background:var(--bluebg);padding:12px 16px;border-radius:0 8px 8px 0;margin:17px 0}.lab{border:1px solid var(--line);background:var(--bg);padding:18px;border-radius:12px;margin:18px 0}.labhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.labhead h3{margin:0}.stepcount,.small{font-size:13px;color:var(--muted)}.controls{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 5px}.progress{height:7px;background:var(--line);border-radius:10px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:var(--blue);transition:width .25s}.node{border:1px solid var(--line);padding:12px;border-radius:9px;text-align:center;background:var(--paper);min-width:0;overflow-wrap:anywhere}.node b{display:block}.node small{display:block;color:var(--muted)}.blue{background:var(--bluebg);border-color:#9fc6ec}.green{background:var(--greenbg);border-color:#91ccb0}.amber{background:var(--amberbg);border-color:#ebc47c}.violet{background:var(--violetbg);border-color:#c9b8f1}.red{background:var(--redbg);border-color:#efb2b4}.dim{opacity:.48;border-style:dashed}.focus{outline:3px solid var(--blue);outline-offset:2px}.arrow{text-align:center;color:var(--muted);line-height:1.35;padding:5px;font-size:13px}.arrow strong{font-size:23px;display:block;line-height:1}.diagram{display:grid;gap:7px;margin:14px 0}.poolbox{border:2px solid #91b6d7;border-radius:12px;padding:13px;background:var(--paper)}.pooltitle{text-align:center;font-weight:800;margin-bottom:10px}.grid2,.grid3,.workers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}.workers{grid-template-columns:repeat(auto-fit,minmax(116px,1fr))}.chips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;min-height:28px;align-items:center}.chip{border:1px solid currentColor;border-radius:6px;padding:4px 8px;font-size:13px;font-weight:700;display:inline-block}.chip.run{color:var(--blue);background:var(--bluebg)}.chip.wait{color:var(--amber);background:var(--amberbg)}.chip.done{color:var(--green);background:var(--greenbg)}.chip.reject{color:var(--red);background:var(--redbg)}.stat{background:var(--paper);border:1px solid var(--line);border-radius:8px;text-align:center;padding:9px;font-size:13px}.stat strong{display:block;font-size:26px;line-height:1.3}.explain{margin-top:15px;padding:12px 15px;background:var(--paper);border:1px solid var(--line);border-radius:8px}.explain p{margin:4px 0}.code{margin:16px 0;border-radius:10px;overflow:hidden;background:var(--code);color:#e0eaf5}.codehead{background:#203b55;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:#d5e5f5}.codehead button{background:#294964;color:#fff;padding:4px 9px;border:1px solid #54748f;font-size:12px}.code pre,.output pre{margin:0;padding:16px;overflow-x:auto;tab-size:4;font:13.5px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}.output{background:#eaf7ee;color:#194c33;border:1px solid #b5d9c1;border-radius:8px;margin:12px 0}.output b{display:block;padding:10px 14px 0}.output pre{padding-top:6px;white-space:pre-wrap}code{font-family:ui-monospace,Consolas,monospace}p code,td code,li code{background:var(--bg);padding:2px 4px;border-radius:4px;font-size:.9em}.tablewrap{overflow-x:auto;margin:15px 0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:11px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}th{background:var(--nav);color:white}tbody tr:nth-child(even){background:var(--bg)}label{font-weight:650}input[type=range]{width:100%;accent-color:var(--blue)}select,input[type=number]{padding:7px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);max-width:100%}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:10px 0}.formgrid label{display:flex;flex-direction:column;gap:3px;font-size:13px}.timeline{display:grid;gap:5px;margin:10px 0}.time-row{display:grid;grid-template-columns:85px minmax(0,1fr);gap:8px;align-items:center;font-size:13px}.track{position:relative;background:var(--line);height:23px;border-radius:4px;overflow:hidden}.bar{position:absolute;height:100%;border-radius:4px;background:var(--blue);color:white;font-size:11px;text-align:center;line-height:23px;white-space:nowrap;overflow:hidden}.bar.io{background:#bd7b18}.bar.virtual{background:var(--green)}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}details{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:var(--paper);padding:10px 13px}summary{cursor:pointer;font-weight:700}details p{margin:8px 0 3px}.checkline{display:flex;gap:9px;align-items:flex-start;padding:6px 0;font-weight:500}.checkline input{margin-top:6px;accent-color:var(--green)}.quiz label{display:block;font-weight:400;margin:5px 0}.quiz .feedback{font-weight:650}.flowchain{display:grid;gap:5px;max-width:530px;margin:10px auto}.flowchain button{width:100%;text-align:center}.flowchain button small{display:block;font-weight:400}.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.mobiletop{display:none}.footer{font-size:13px;color:var(--muted)}@media(max-width:850px){nav{position:static;width:auto;max-height:230px;padding:12px 16px}nav a{display:inline-block}nav .navfoot{display:none}main{margin:0;padding:15px}header,section{padding:20px}.split{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.grid2,.grid3{grid-template-columns:1fr}.lab{padding:11px}section{padding:15px}h2{font-size:24px}.time-row{grid-template-columns:63px 1fr}}@media print{nav,.controls,.copy,button,input,select{display:none!important}main{margin:0;padding:0}section{break-inside:auto;border:none;padding:10px}header{color:black;background:white}header p{color:black}.lab,.code,.output{break-inside:avoid}.code{background:#fff;color:#000;border:1px solid #999}.codehead{background:#eee;color:#000}body{background:white}}
+.split>*{min-width:0}.codehead span{min-width:0;overflow-wrap:anywhere}.codehead button{flex-shrink:0}.node code{overflow-wrap:anywhere}.lab,.tablewrap,.code,.output{min-width:0;max-width:100%}.dim{opacity:.75}</style></head><body><nav><h2>ExecutorService Lab</h2><p>JAVA CONCURRENCY · BEGINNER TO INTERVIEW</p><div id="toc"></div><div class="navfoot"><p id="navprogress">Learning progress: 0%</p><a href="#s16">Practice & review</a></div></nav><main><header><div class="eyebrow">JAVA LEARNING GUIDE / INTERACTIVE EDITION</div><h1>Master ExecutorService</h1><p>Understand who creates what, how tasks move through threads, how results return, and where Java 21 virtual threads fit. Learn through visual simulations and complete Java programs.</p><div class="controls"><a href="#s2" style="color:white;font-weight:700">Start the execution simulator ↓</a><span style="color:#b7d0e7">· Offline HTML · Java 8+ basics / Java 21 virtual threads</span></div></header>
+<section id="s1"><div class="eyebrow">LESSON 01</div><h2>Why do we need ExecutorService?</h2><p class="lead">A task is the work to do. A thread is the execution path that does the work. An executor manages how tasks are executed.</p>
+<div class="grid2"><div class="node amber"><b>Without a pool</b><small>One manually created platform thread per task</small><div class="diagram"><div class="node">Task 1 → Thread 1</div><div class="node">Task 2 → Thread 2</div><div class="node">Task 3 → Thread 3</div></div></div><div class="node green"><b>With a pool</b><small>Reusable workers and a waiting queue</small><div class="diagram"><div class="node">Task 1 · Task 2 · Task 3</div><div class="arrow">↓ executor</div><div class="node">Thread 1 · Thread 2</div></div></div></div>
+<div class="code"><div class="codehead"><span>01 Traditional threads · Main.java</span><button class="copy">Copy code</button></div><pre><code>public class Main {
+    public static void main(String[] args) {
+        for (int i = 1; i &lt;= 3; i++) {
+            int id = i;
+            new Thread(() -&gt; System.out.println(&quot;Task &quot; + id)).start();
+        }
+    }
+}</code></pre></div>
+<div class="output"><b>Possible output</b><pre>Task 1
+Task 3
+Task 2</pre></div>
+<div class="code"><div class="codehead"><span>02 Fixed pool · Main.java</span><button class="copy">Copy code</button></div><pre><code>import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) {
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        try {
+            for (int i = 1; i &lt;= 5; i++) {
+                int id = i;
+                executor.execute(() -&gt; {
+                    System.out.println(&quot;Task &quot; + id + &quot; on &quot;
+                            + Thread.currentThread().getName());
+                });
+            }
+        } finally {
+            executor.shutdown();
+        }
+    }
+}</code></pre></div>
+<div class="output"><b>Possible output</b><pre>Task 1 on pool-1-thread-1
+Task 2 on pool-1-thread-2
+Task 3 on pool-1-thread-1
+...</pre></div>
+<aside class="note">The fixed pool creates workers when needed, reuses them and stores excess tasks in a queue. Thread reuse can reduce platform-thread creation overhead. It does not automatically make shared application data thread-safe.</aside>
+</section>
+<section id="s2"><div class="eyebrow">LESSON 02</div><h2>How ExecutorService works internally</h2><p class="lead">Follow the lifecycle of five tasks using two reusable workers. Advance one step at a time or play the animation.</p>
+<div class="lab" id="fixedLab"><div class="labhead"><h3>Creation & execution simulator</h3><span id="fixedCount" class="stepcount"></span></div><div class="progress"><span id="fixedProgress"></span></div><div id="fixedView"></div><div class="controls"><button id="fixedReset">Reset</button><button id="fixedPrev">Previous</button><button id="fixedNext" class="primary">Next step →</button><button id="fixedPlay">Auto play</button></div><input id="fixedSlider" type="range" min="0" max="13" value="0" aria-label="Execution step"></div>
+<h3>What exactly does the factory create?</h3>
+<div class="code"><div class="codehead"><span>Conceptual OpenJDK factory · excerpt</span><button class="copy">Copy code</button></div><pre><code>public static ExecutorService newFixedThreadPool(int nThreads) {
+    return new ThreadPoolExecutor(
+        nThreads, nThreads, 0L, TimeUnit.MILLISECONDS,
+        new LinkedBlockingQueue&lt;Runnable&gt;()
+    );
+}</code></pre></div>
+<div class="tablewrap"><table><thead><tr><th>Object / configuration</th><th>Creator or owner</th><th>Initial value</th></tr></thead><tbody><tr><td>ExecutorService reference</td><td>Developer declares it</td><td>Points to a ThreadPoolExecutor</td></tr><tr><td>ThreadPoolExecutor</td><td>Executors factory</td><td>Core = max = 2</td></tr><tr><td>LinkedBlockingQueue</td><td>Executors factory</td><td>Empty; effectively unbounded</td></tr><tr><td>Default ThreadFactory</td><td>ThreadPoolExecutor constructor configuration</td><td>Creates Thread on demand</td></tr><tr><td>Worker</td><td>ThreadPoolExecutor</td><td>None initially</td></tr><tr><td>Thread</td><td>ThreadFactory when requested</td><td>None initially</td></tr><tr><td>AbortPolicy</td><td>Default constructor configuration</td><td>Rejects by throwing an exception</td></tr></tbody></table></div>
+<h3>Internal worker loop (simplified)</h3>
+<div class="code"><div class="codehead"><span>Worker reuse concept · excerpt</span><button class="copy">Copy code</button></div><pre><code>// In ThreadPoolExecutor.runWorker (conceptual)
+while (task != null || (task = getTask()) != null) {
+    task.run();
+    task = null;
+}</code></pre></div>
+<aside class="note">The real implementation also handles locks, errors, interruption and lifecycle checks. An idle worker can wait for work; after shutdown and an empty queue it exits. A Thread object is never restarted: its running worker loop executes many tasks.</aside>
+</section>
+<section id="s3"><div class="eyebrow">LESSON 03</div><h2>ExecutorService hierarchy</h2><p class="lead">The interface is a contract; the concrete class is the actual object. Executors is a separate factory, not a superclass.</p>
+<div class="lab"><div class="split"><div class="flowchain" id="hierarchy"></div><div class="explain" id="hierDetail"></div></div><div class="controls"><button id="hierPrev">Previous</button><button id="hierNext" class="primary">Next layer →</button></div></div><div class="diagram"><div class="node violet"><b>ScheduledExecutorService</b><small>extends ExecutorService</small></div><div class="arrow"><strong>↑</strong>implements</div><div class="node green"><b>ScheduledThreadPoolExecutor</b><small>also extends ThreadPoolExecutor</small></div><div class="node blue"><b>ForkJoinPool</b><small>another AbstractExecutorService subclass; work stealing</small></div></div>
+<div class="code"><div class="codehead"><span>03 Inspect actual type · Main.java</span><button class="copy">Copy code</button></div><pre><code>import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) {
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        try {
+            System.out.println(executor.getClass().getSimpleName());
+            System.out.println(executor instanceof Executor);
+            System.out.println(executor instanceof AbstractExecutorService);
+        } finally {
+            executor.shutdown();
+        }
+    }
+}</code></pre></div>
+<div class="output"><b>Possible output</b><pre>ThreadPoolExecutor
+true
+true</pre></div>
+<h3>See exactly when threads are created</h3>
+<div class="code"><div class="codehead"><span>04 Custom ThreadFactory · Main.java</span><button class="copy">Copy code</button></div><pre><code>import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class Main {
+    public static void main(String[] args) {
+        AtomicInteger count = new AtomicInteger();
+        ThreadFactory factory = task -&gt; {
+            String name = &quot;Worker-&quot; + count.incrementAndGet();
+            System.out.println(&quot;Creating &quot; + name);
+            return new Thread(task, name);
+        };
+        ThreadPoolExecutor pool = new ThreadPoolExecutor(
+            2, 2, 0L, TimeUnit.MILLISECONDS,
+            new LinkedBlockingQueue&lt;&gt;(), factory);
+        CountDownLatch gate = new CountDownLatch(1);
+        try {
+            System.out.println(&quot;Initial workers: &quot; + pool.getPoolSize());
+            for (int i = 1; i &lt;= 5; i++) {
+                int id = i;
+                pool.execute(() -&gt; {
+                    try {
+                        gate.await();
+                        System.out.println(&quot;Task &quot; + id + &quot; on &quot;
+                            + Thread.currentThread().getName());
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                });
+            }
+            System.out.println(&quot;Workers: &quot; + pool.getPoolSize());
+            System.out.println(&quot;Waiting: &quot; + pool.getQueue().size());
+        } finally {
+            gate.countDown();
+            pool.shutdown();
+        }
+    }
+}</code></pre></div>
+<div class="output"><b>Possible output</b><pre>Initial workers: 0
+Creating Worker-1
+Creating Worker-2
+Workers: 2
+Waiting: 3
+Task 1 on Worker-1
+Task 2 on Worker-2
+...</pre></div>
+<aside class="note">CountDownLatch temporarily holds the workers so the queue size is observable. In ordinary programs, queue size and thread execution order can change immediately.</aside>
+</section>
+<section id="s4"><div class="eyebrow">LESSON 04</div><h2>Runnable, Callable and Future</h2><p class="lead">Runnable performs work without a returned value; Callable can return a value and declare checked exceptions. Future is a handle for the eventual result.</p>
+<div class="tablewrap"><table><thead><tr><th>Feature</th><th>Runnable</th><th>Callable&lt;T&gt;</th></tr></thead><tbody><tr><td>Method</td><td>run()</td><td>call()</td></tr><tr><td>Result</td><td>void</td><td>T</td></tr><tr><td>Checked exceptions</td><td>Cannot declare checked exceptions</td><td>Can declare Exception</td></tr><tr><td>Submit via</td><td>execute() or submit()</td><td>submit()</td></tr></tbody></table></div>
+<div class="code"><div class="codehead"><span>05 Callable and Future · Main.java</span><button class="copy">Copy code</button></div><pre><code>import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        ExecutorService executor = Executors.newFixedThreadPool(1);
+        try {
+            Callable&lt;Integer&gt; task = () -&gt; {
+                Thread.sleep(500);
+                return 10 + 20;
+            };
+            Future&lt;Integer&gt; future = executor.submit(task);
+            System.out.println(&quot;Submitted; main can do other work&quot;);
+            System.out.println(&quot;Result: &quot; + future.get());
+        } finally {
+            executor.shutdown();
+        }
+    }
+}</code></pre></div>
+<div class="output"><b>Possible output</b><pre>Submitted; main can do other work
+Result: 30</pre></div>
+<div class="lab"><div class="labhead"><h3>Future result simulator</h3><span class="stepcount" id="futureCount"></span></div><div id="futureView"></div><div class="controls"><button id="futureReset">Reset</button><button id="futureNext" class="primary">Next step →</button></div></div>
+<div class="tablewrap"><table><thead><tr><th>Future method</th><th>Meaning</th></tr></thead><tbody><tr><td>get()</td><td>Waits until completion; returns result or throws</td></tr><tr><td>get(timeout, unit)</td><td>Waits at most the specified time</td></tr><tr><td>isDone()</td><td>True for success, failure or cancellation</td></tr><tr><td>cancel(true)</td><td>Attempts cancellation and may interrupt the task</td></tr><tr><td>isCancelled()</td><td>Checks whether cancellation succeeded</td></tr></tbody></table></div>
+</section>
+<section id="s5"><div class="eyebrow">LESSON 05</div><h2>execute() versus submit()</h2><p class="lead">Both submit work to the executor. Only submit returns a Future. Follow the actual method path.</p>
+<div class="lab"><div class="controls"><button id="executeTab" aria-pressed="true">execute(Runnable)</button><button id="submitTab" aria-pressed="false">submit(Callable)</button></div><div id="methodView"></div><div class="controls"><button id="methodReset">Reset</button><button id="methodNext" class="primary">Next call →</button></div></div>
+<div class="tablewrap"><table><thead><tr><th>Feature</th><th>execute()</th><th>submit()</th></tr></thead><tbody><tr><td>Defined in</td><td>Executor</td><td>ExecutorService</td></tr><tr><td>Task</td><td>Runnable</td><td>Runnable or Callable</td></tr><tr><td>Return</td><td>void</td><td>Future</td></tr><tr><td>Exception in task</td><td>May reach uncaught exception handler</td><td>Stored in Future; get() throws ExecutionException</td></tr><tr><td>Cancellation handle</td><td>None returned</td><td>Future.cancel()</td></tr></tbody></table></div>
+<div class="code"><div class="codehead"><span>06 Observe task exceptions · Main.java</span><button class="copy">Copy code</button></div><pre><code>import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) {
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        try {
+            Future&lt;?&gt; future = executor.submit(() -&gt; {
+                throw new IllegalStateException(&quot;Task failed&quot;);
+            });
+            try {
+                future.get();
+            } catch (ExecutionException e) {
+                System.out.println(e.getCause().getMessage());
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } finally {
+            executor.shutdown();
+        }
+    }
+}</code></pre></div>
+<div class="output"><b>Possible output</b><pre>Task failed</pre></div>
+<aside class="note">Ignoring the Future returned by submit() can hide task failures. Future.get() blocks if the task is not finished.</aside>
+</section>
+<section id="s6"><div class="eyebrow">LESSON 06</div><h2>Types of executors</h2><p class="lead">Choose based on workload, ordering, timing and resource limits. Click a type to inspect its architecture.</p>
+<div class="lab"><div class="controls" id="typeTabs"></div><div id="typeView"></div></div>
+<div class="tablewrap"><table><thead><tr><th>Factory method</th><th>How it behaves</th><th>Typical risk / use</th></tr></thead><tbody><tr><td>newFixedThreadPool(n)</td><td>n reusable platform workers, unbounded queue</td><td>Queue growth; controlled concurrent tasks</td></tr><tr><td>newSingleThreadExecutor()</td><td>One worker; sequential tasks</td><td>Queue growth; ordered processing</td></tr><tr><td>newCachedThreadPool()</td><td>Reuses idle workers or creates more; idle timeout 60 s</td><td>Too many OS threads under load</td></tr><tr><td>newScheduledThreadPool(n)</td><td>Delay and periodic execution</td><td>Slow tasks or exceptions disrupt scheduling</td></tr><tr><td>newWorkStealingPool()</td><td>ForkJoinPool; multiple work queues</td><td>No execution order guarantee; parallel work</td></tr><tr><td>newVirtualThreadPerTaskExecutor()</td><td>New virtual thread per task (Java 21+)</td><td>External resources still need limits</td></tr></tbody></table></div>
+<div class="code"><div class="codehead"><span>07 Single thread executor · Main.java</span><button class="copy">Copy code</button></div><pre><code>import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) {
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        try {
+            for (int i = 1; i &lt;= 3; i++) {
+                int id = i;
+                executor.execute(() -&gt; System.out.println(&quot;Task &quot; + id));
+            }
+        } finally {
+            executor.shutdown();
+        }
+    }
+}</code></pre></div>
+<div class="output"><b>Possible output</b><pre>Task 1
+Task 2
+Task 3</pre></div>
+<div class="code"><div class="codehead"><span>08 Cached pool · Main.java</span><button class="copy">Copy code</button></div><pre><code>import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) {
+        ExecutorService executor = Executors.newCachedThreadPool();
+        try {
+            for (int i = 1; i &lt;= 5; i++) {
+                int id = i;
+                executor.submit(() -&gt; {
+                    Thread.sleep(200);
+                    System.out.println(&quot;Task &quot; + id + &quot; on &quot;
+                        + Thread.currentThread().getName());
+                    return null;
+                });
+            }
+        } finally {
+            executor.shutdown();
+        }
+    }
+}</code></pre></div>
+<div class="code"><div class="codehead"><span>09 Scheduled pool · Main.java</span><button class="copy">Copy code</button></div><pre><code>import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        ScheduledExecutorService executor = Executors.newScheduledThreadPool(1);
+        try {
+            ScheduledFuture&lt;?&gt; once = executor.schedule(
+                () -&gt; System.out.println(&quot;Delayed task&quot;), 1, TimeUnit.SECONDS);
+            once.get();
+            ScheduledFuture&lt;?&gt; repeating = executor.scheduleAtFixedRate(
+                () -&gt; System.out.println(&quot;Health check&quot;), 0, 1, TimeUnit.SECONDS);
+            Thread.sleep(2200);
+            repeating.cancel(false);
+        } finally {
+            executor.shutdown();
+        }
+    }
+}</code></pre></div>
+<div class="output"><b>Possible output</b><pre>Delayed task
+Health check
+Health check
+Health check</pre></div>
+<p><b>Fixed rate:</b> scheduled relative to the start schedule. <b>Fixed delay:</b> wait the specified delay after the last execution ends. Successive runs of the same periodic task do not overlap.</p>
+<div class="code"><div class="codehead"><span>10 Work stealing · Main.java</span><button class="copy">Copy code</button></div><pre><code>import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        ExecutorService executor = Executors.newWorkStealingPool();
+        try {
+            Future&lt;Integer&gt; result = executor.submit(() -&gt; 20 * 5);
+            System.out.println(result.get());
+        } finally {
+            executor.shutdown();
+        }
+    }
+}</code></pre></div>
+<div class="output"><b>Possible output</b><pre>100</pre></div>
+</section>
+<section id="s7"><div class="eyebrow">LESSON 07</div><h2>ThreadPoolExecutor: core, queue and maximum</h2><p class="lead">Production pools often use a bounded queue. Experiment with the capacity and rejection policy.</p>
+<div class="code"><div class="codehead"><span>11 Configurable bounded pool · Main.java</span><button class="copy">Copy code</button></div><pre><code>import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) {
+        ExecutorService executor = new ThreadPoolExecutor(
+            2, 4, 60, TimeUnit.SECONDS,
+            new ArrayBlockingQueue&lt;&gt;(3),
+            new ThreadPoolExecutor.AbortPolicy());
+        try {
+            executor.execute(() -&gt; System.out.println(&quot;Task running&quot;));
+        } finally {
+            executor.shutdown();
+        }
+    }
+}</code></pre></div>
+<div class="output"><b>Possible output</b><pre>Task running</pre></div>
+<div class="lab"><div class="labhead"><h3>Pool capacity simulator</h3><span class="small">No task finishes during initial submissions</span></div><div class="formgrid"><label>Core threads<input id="core" type="number" min="1" max="8" value="2"></label><label>Maximum threads<input id="max" type="number" min="1" max="12" value="4"></label><label>Queue capacity<input id="capacity" type="number" min="1" max="12" value="3"></label><label>Incoming tasks<input id="incoming" type="number" min="0" max="30" value="8"></label></div><label>Rejection policy <select id="policy"><option>AbortPolicy</option><option>CallerRunsPolicy</option><option>DiscardPolicy</option><option>DiscardOldestPolicy</option></select></label><div id="capacityView"></div><div class="controls"><button id="capReset">Reset</button><button id="capComplete" class="primary">Complete one worker task →</button></div></div>
+<div class="tablewrap"><table><thead><tr><th>Parameter</th><th>Meaning</th></tr></thead><tbody><tr><td>corePoolSize</td><td>Workers created first on demand</td></tr><tr><td>maximumPoolSize</td><td>Upper bound for worker creation</td></tr><tr><td>keepAliveTime</td><td>Idle timeout for excess workers by default</td></tr><tr><td>workQueue</td><td>Waiting Runnable tasks</td></tr><tr><td>ThreadFactory</td><td>Thread creation and naming</td></tr><tr><td>RejectedExecutionHandler</td><td>Behaviour when execution cannot be accepted</td></tr></tbody></table></div>
+<aside class="note">Order: create core workers → enqueue tasks → if queue full, grow toward maximum → reject according to policy. A newly created extra worker can start a later task before older queued tasks.</aside>
+</section>
+<section id="s8"><div class="eyebrow">LESSON 08</div><h2>Rejection policies and backpressure</h2><p class="lead">A rejection policy decides what happens if a task cannot be accepted, including after shutdown.</p>
+<div class="tablewrap"><table><thead><tr><th>Policy</th><th>Behaviour when saturated and running</th><th>Trade-off</th></tr></thead><tbody><tr><td>AbortPolicy</td><td>Throws RejectedExecutionException</td><td>Caller must handle rejection</td></tr><tr><td>CallerRunsPolicy</td><td>Caller executes task synchronously</td><td>Slows the producer; may block request thread</td></tr><tr><td>DiscardPolicy</td><td>Silently drops the new task</td><td>Can lose work or leave a Future incomplete</td></tr><tr><td>DiscardOldestPolicy</td><td>Drops head of queue and retries</td><td>Old work can be lost; use cautiously</td></tr></tbody></table></div>
+<div class="code"><div class="codehead"><span>12 Deterministic rejection example · Main.java</span><button class="copy">Copy code</button></div><pre><code>import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) {
+        ThreadPoolExecutor pool = new ThreadPoolExecutor(
+            1, 1, 0, TimeUnit.SECONDS,
+            new ArrayBlockingQueue&lt;&gt;(1));
+        CountDownLatch gate = new CountDownLatch(1);
+        Runnable work = () -&gt; {
+            try { gate.await(); }
+            catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        };
+        try {
+            pool.execute(work); // running or assigned to worker
+            pool.execute(work); // queued
+            pool.execute(work); // rejected
+        } catch (RejectedExecutionException e) {
+            System.out.println(&quot;Pool and queue are full&quot;);
+        } finally {
+            gate.countDown();
+            pool.shutdown();
+        }
+    }
+}</code></pre></div>
+<div class="output"><b>Possible output</b><pre>Pool and queue are full</pre></div>
+</section>
+<section id="s9"><div class="eyebrow">LESSON 09</div><h2>invokeAll(), invokeAny() and completion order</h2><p class="lead">Submit a group of independent Callable tasks. Decide whether you need all results or just one successful result.</p>
+<div class="code"><div class="codehead"><span>13 Batch execution · Main.java</span><button class="copy">Copy code</button></div><pre><code>import java.util.*;
+import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        ExecutorService executor = Executors.newFixedThreadPool(3);
+        try {
+            List&lt;Callable&lt;String&gt;&gt; tasks = Arrays.asList(
+                () -&gt; &quot;Product details&quot;, () -&gt; &quot;Inventory&quot;, () -&gt; &quot;Price&quot;);
+            List&lt;Future&lt;String&gt;&gt; results = executor.invokeAll(tasks);
+            for (Future&lt;String&gt; result : results) {
+                System.out.println(result.get());
+            }
+            System.out.println(&quot;Any: &quot; + executor.invokeAny(tasks));
+        } finally {
+            executor.shutdown();
+        }
+    }
+}</code></pre></div>
+<div class="output"><b>Possible output</b><pre>Product details
+Inventory
+Price
+Any: Inventory</pre></div>
+<div class="tablewrap"><table><thead><tr><th>Method</th><th>Returns</th><th>Use</th></tr></thead><tbody><tr><td>invokeAll()</td><td>List of Futures in input order, after completion</td><td>Need every result; inspect each Future for failure</td></tr><tr><td>invokeAny()</td><td>One successful result</td><td>Any successful response is enough; unfinished tasks cancelled</td></tr><tr><td>ExecutorCompletionService.take()</td><td>Next completed Future</td><td>Process results as they finish</td></tr></tbody></table></div>
+</section>
+<section id="s10"><div class="eyebrow">LESSON 10</div><h2>Shutdown, timeouts and cancellation</h2><p class="lead">Shutdown is a lifecycle operation, not a command that forcibly kills all threads.</p>
+<div class="lab"><div class="controls"><button id="shutdownNormal" aria-pressed="true">shutdown()</button><button id="shutdownNow" aria-pressed="false">shutdownNow()</button></div><div id="shutdownView"></div></div>
+<div class="tablewrap"><table><thead><tr><th>Method</th><th>Meaning</th></tr></thead><tbody><tr><td>shutdown()</td><td>Rejects new tasks; accepted tasks may finish</td></tr><tr><td>shutdownNow()</td><td>Attempts to interrupt running workers; returns unstarted queued tasks</td></tr><tr><td>awaitTermination()</td><td>Waits for termination or timeout after shutdown request</td></tr><tr><td>isShutdown()</td><td>Shutdown has been initiated</td></tr><tr><td>isTerminated()</td><td>Executor fully terminated</td></tr><tr><td>close()</td><td>Java 19+; orderly shutdown and wait, supports try-with-resources</td></tr></tbody></table></div>
+<div class="code"><div class="codehead"><span>14 Graceful shutdown · Main.java</span><button class="copy">Copy code</button></div><pre><code>import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) {
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        executor.execute(() -&gt; System.out.println(&quot;Work&quot;));
+        executor.shutdown();
+        try {
+            if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
+                executor.shutdownNow();
+                if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
+                    System.err.println(&quot;Pool did not terminate&quot;);
+                }
+            }
+        } catch (InterruptedException e) {
+            executor.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
+    }
+}</code></pre></div>
+<div class="output"><b>Possible output</b><pre>Work</pre></div>
+<div class="code"><div class="codehead"><span>15 Future timeout · Main.java</span><button class="copy">Copy code</button></div><pre><code>import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        try {
+            Future&lt;String&gt; future = executor.submit(() -&gt; {
+                Thread.sleep(2000);
+                return &quot;Done&quot;;
+            });
+            try {
+                System.out.println(future.get(100, TimeUnit.MILLISECONDS));
+            } catch (TimeoutException e) {
+                future.cancel(true);
+                System.out.println(&quot;Timed out&quot;);
+            }
+        } finally {
+            executor.shutdown();
+        }
+    }
+}</code></pre></div>
+<div class="output"><b>Possible output</b><pre>Timed out</pre></div>
+<aside class="note">Cancellation and interruption are cooperative. A task can ignore interruption, and shutdownNow() cannot guarantee immediate termination. A get() timeout by itself does not cancel the task.</aside>
+</section>
+<section id="s11"><div class="eyebrow">LESSON 11</div><h2>Microservices: sequential vs concurrent calls</h2><p class="lead">A product API needs independent product, inventory and pricing information. Submit all three tasks before waiting for results.</p>
+<div class="lab"><div class="formgrid"><label>Product seconds<input id="productTime" type="number" min="1" max="10" value="2"></label><label>Inventory seconds<input id="inventoryTime" type="number" min="1" max="10" value="3"></label><label>Pricing seconds<input id="priceTime" type="number" min="1" max="10" value="2"></label></div><div id="serviceView"></div></div>
+<div class="code"><div class="codehead"><span>16 Product aggregation · Main.java</span><button class="copy">Copy code</button></div><pre><code>import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        ExecutorService executor = Executors.newFixedThreadPool(3);
+        try {
+            Future&lt;String&gt; product = executor.submit(() -&gt; {
+                Thread.sleep(200); return &quot;Product: Laptop&quot;;
+            });
+            Future&lt;String&gt; inventory = executor.submit(() -&gt; {
+                Thread.sleep(300); return &quot;Stock: Available&quot;;
+            });
+            Future&lt;String&gt; price = executor.submit(() -&gt; {
+                Thread.sleep(200); return &quot;Price: Rs. 50000&quot;;
+            });
+            System.out.println(product.get());
+            System.out.println(inventory.get());
+            System.out.println(price.get());
+        } finally {
+            executor.shutdown();
+        }
+    }
+}</code></pre></div>
+<div class="output"><b>Possible output</b><pre>Product: Laptop
+Stock: Available
+Price: Rs. 50000</pre></div>
+<aside class="note">Sleep is used only to simulate latency. In Spring Boot, use real HTTP clients, request deadlines, bounded concurrency and a managed executor reused across requests. Do not create a platform-thread pool per request.</aside>
+</section>
+<section id="s12"><div class="eyebrow">LESSON 12</div><h2>Virtual threads vs platform threads</h2><p class="lead">Virtual threads are a thread type, not an alternative to the ExecutorService interface. Java 21 can create one virtual thread per submitted task.</p>
+<div class="grid2"><div class="node blue"><b>Fixed pool</b><div class="diagram"><div class="node">Executors.newFixedThreadPool(2)</div><div class="arrow">↓ creates</div><div class="node">ThreadPoolExecutor</div><div class="arrow">↓ reuses</div><div class="node">2 platform workers</div><div class="arrow">↓ one-to-one</div><div class="node">2 OS threads</div></div></div><div class="node green"><b>Virtual thread executor</b><div class="diagram"><div class="node">Executors.newVirtualThreadPerTaskExecutor()</div><div class="arrow">↓ creates</div><div class="node">Thread-per-task executor</div><div class="arrow">↓ one per task</div><div class="node">Many virtual threads</div><div class="arrow">↓ JVM scheduler (ForkJoinPool in standard JDK)</div><div class="node">Carrier platform threads → OS threads</div></div></div></div><h3>Mounting and unmounting</h3><div class="lab"><div class="labhead"><h3>Blocking I/O simulator</h3><span class="stepcount" id="vtCount"></span></div><div id="vtView"></div><div class="controls"><button id="vtReset">Reset</button><button id="vtPrev">Previous</button><button id="vtNext" class="primary">Next step →</button><button id="vtPlay">Auto play</button></div></div>
+<div class="code"><div class="codehead"><span>17 Virtual thread executor (Java 21+) · Main.java</span><button class="copy">Copy code</button></div><pre><code>import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) {
+        try (ExecutorService executor =
+                 Executors.newVirtualThreadPerTaskExecutor()) {
+            for (int i = 1; i &lt;= 5; i++) {
+                int id = i;
+                executor.submit(() -&gt; {
+                    System.out.println(&quot;Task &quot; + id + &quot;: virtual = &quot;
+                        + Thread.currentThread().isVirtual());
+                });
+            }
+        }
+    }
+}</code></pre></div>
+<div class="output"><b>Possible output</b><pre>Task 1: virtual = true
+Task 3: virtual = true
+...</pre></div>
+<aside class="note">When a virtual thread encounters supported blocking I/O or sleep, it can unmount from its carrier; another virtual thread may run. It can later resume on a different carrier. Not every blocking operation unmounts. Java 21 can pin a carrier during certain synchronized/native operations; JDK 24 (JEP 491) removed most monitor-related pinning. Virtual threads do not make CPU computation faster.</aside>
+</section>
+<section id="s13"><div class="eyebrow">LESSON 13</div><h2>Compare performance with a workload calculator</h2><p class="lead">Explore a theoretical model for independent blocking operations. This is an illustration, not a JVM benchmark.</p>
+<div class="lab"><div class="formgrid"><label>Number of tasks<input type="number" id="benchTasks" min="1" max="100000" value="1000"></label><label>Platform workers<input type="number" id="benchThreads" min="1" max="1000" value="10"></label><label>Wait per task (ms)<input type="number" id="benchWait" min="1" max="10000" value="1000"></label><label>External concurrency limit<input type="number" id="benchLimit" min="1" max="100000" value="1000"></label></div><div id="benchView"></div></div>
+<div class="code"><div class="codehead"><span>18 Run your own comparison (Java 21+) · Main.java</span><button class="copy">Copy code</button></div><pre><code>import java.util.concurrent.*;
+
+public class Main {
+    static long run(ExecutorService executor) throws Exception {
+        long start = System.nanoTime();
+        try (executor) {
+            for (int i = 0; i &lt; 1000; i++) {
+                executor.submit(() -&gt; {
+                    Thread.sleep(100);
+                    return null;
+                });
+            }
+        } // close waits for accepted tasks
+        return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
+    }
+
+    public static void main(String[] args) throws Exception {
+        System.out.println(&quot;Fixed: &quot; + run(
+            Executors.newFixedThreadPool(10)) + &quot; ms&quot;);
+        System.out.println(&quot;Virtual: &quot; + run(
+            Executors.newVirtualThreadPerTaskExecutor()) + &quot; ms&quot;);
+    }
+}</code></pre></div>
+<div class="tablewrap"><table><thead><tr><th>Feature</th><th>Fixed platform pool</th><th>Virtual-thread executor</th></tr></thead><tbody><tr><td>Java version</td><td>5+</td><td>21+</td></tr><tr><td>Thread creation</td><td>Limited reusable workers</td><td>One virtual thread per task</td></tr><tr><td>Blocking I/O</td><td>Worker remains occupied</td><td>Can release carrier</td></tr><tr><td>CPU-intensive work</td><td>Size near CPU capacity as a starting point</td><td>No inherent speed advantage</td></tr><tr><td>Task results</td><td>Future supported</td><td>Future supported</td></tr><tr><td>Limits</td><td>Pool size and queue</td><td>External concurrency needs separate control</td></tr><tr><td>Best fit</td><td>CPU tasks or intentionally bounded execution</td><td>High-concurrency blocking I/O</td></tr></tbody></table></div>
+</section>
+<section id="s14"><div class="eyebrow">LESSON 14</div><h2>Limit downstream concurrency with Semaphore</h2><p class="lead">A virtual thread does not create a database connection. If 1,000 tasks share only 20 connections, at most 20 can use them simultaneously.</p>
+<div class="lab"><div class="formgrid"><label>Incoming tasks<input type="number" id="dbTasks" min="1" max="10000" value="1000"></label><label>Available connections / permits<input type="number" id="dbPermits" min="1" max="1000" value="20"></label></div><div id="dbView"></div></div>
+<div class="code"><div class="codehead"><span>19 Semaphore with virtual threads (Java 21+) · Main.java</span><button class="copy">Copy code</button></div><pre><code>import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Semaphore permits = new Semaphore(20);
+        try (ExecutorService executor =
+                 Executors.newVirtualThreadPerTaskExecutor()) {
+            for (int i = 0; i &lt; 100; i++) {
+                executor.submit(() -&gt; {
+                    permits.acquire();
+                    try {
+                        Thread.sleep(100); // simulate database call
+                    } finally {
+                        permits.release();
+                    }
+                    return null;
+                });
+            }
+        }
+    }
+}</code></pre></div>
+<aside class="note">A real connection pool already limits borrowed connections. A semaphore can additionally limit application-level calls or third-party requests; use deadlines and overload handling too.</aside>
+</section>
+<section id="s15"><div class="eyebrow">LESSON 15</div><h2>Production problems and best practices</h2><p class="lead">Thread pools solve thread management, but do not solve all concurrency problems.</p>
+<div class="tablewrap"><table><thead><tr><th>Problem</th><th>Why it happens</th><th>Solution</th></tr></thead><tbody><tr><td>Unbounded queue growth</td><td>Tasks arrive faster than workers finish</td><td>Bounded queue; backpressure, metrics</td></tr><tr><td>Too many platform threads</td><td>Unbounded cached pool or pool per request</td><td>Managed shared executor; size with load tests</td></tr><tr><td>Thread starvation</td><td>Worker waits for dependent work queued to same saturated pool</td><td>Avoid nested blocking or separate execution resources</td></tr><tr><td>Task failures hidden</td><td>Future returned by submit ignored</td><td>Inspect future; log failures; handle exceptions</td></tr><tr><td>Shared data races</td><td>Several tasks mutate same data</td><td>Use synchronization or thread-safe structures</td></tr><tr><td>Slow downstream service</td><td>No timeouts; limited external capacity</td><td>Deadlines, isolation, concurrency limits</td></tr><tr><td>JVM does not exit</td><td>Platform pool not shut down</td><td>Orderly shutdown; managed lifecycle</td></tr><tr><td>Wrong CPU sizing</td><td>Oversubscription and context switches</td><td>Start near available processors; measure</td></tr><tr><td>Too many virtual tasks</td><td>External resources still bounded</td><td>Semaphore, connection pool, rate limit</td></tr><tr><td>Context loss</td><td>Thread-local request/transaction context not propagated</td><td>Explicit context propagation; understand transaction boundaries</td></tr></tbody></table></div>
+<h3>Starvation: why a single worker can deadlock</h3><div class="diagram"><div class="node blue">Worker 1 executes Parent task</div><div class="arrow">↓ parent submits Child and calls child.get()</div><div class="node amber">Child waits in same one-worker pool queue</div><div class="arrow">↓ worker cannot become free until child finishes</div><div class="node red">Circular dependency / thread pool starvation</div></div><h3>ExecutorService vs CompletableFuture</h3><p>ExecutorService manages task execution and lifecycle. CompletableFuture represents a result and lets you chain or combine dependent steps. You can provide your own executor to its async methods.</p>
+<div class="code"><div class="codehead"><span>20 CompletableFuture with ExecutorService · Main.java</span><button class="copy">Copy code</button></div><pre><code>import java.util.concurrent.*;
+
+public class Main {
+    public static void main(String[] args) {
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        try {
+            CompletableFuture&lt;Integer&gt; result = CompletableFuture
+                .supplyAsync(() -&gt; 10, executor)
+                .thenApply(value -&gt; value * 2);
+            System.out.println(result.join());
+        } finally {
+            executor.shutdown();
+        }
+    }
+}</code></pre></div>
+<div class="output"><b>Possible output</b><pre>20</pre></div>
+<p><b>Advantages:</b> thread reuse, task submission, queue management, asynchronous result handling and shutdown controls. <b>Disadvantages:</b> incorrect sizing, resource exhaustion, starvation, rejected work, synchronization issues and lifecycle complexity.</p>
+</section>
+<section id="s16"><div class="eyebrow">LESSON 16</div><h2>Interview questions, quiz and learning tracker</h2><p class="lead">Expand a question to review the answer. Test your understanding and mark your completed lessons.</p>
+<div id="questions"><details><summary>1. What is ExecutorService?</summary><p>An interface extending Executor with task submission, bulk execution, Future results and lifecycle control.</p></details><details><summary>2. What is the difference between Executors and ExecutorService?</summary><p>Executors is a utility/factory class. ExecutorService is an interface implemented by concrete executor classes.</p></details><details><summary>3. Who creates Worker and Thread objects?</summary><p>ThreadPoolExecutor creates its internal Worker. The Worker uses ThreadFactory to create a Thread, which the executor starts.</p></details><details><summary>4. Does newFixedThreadPool(2) create two workers immediately?</summary><p>No. Core workers are created on demand by default; they may also be prestarted explicitly.</p></details><details><summary>5. What is a task queue?</summary><p>A thread-safe storage area for waiting Runnable tasks. It does not execute tasks.</p></details><details><summary>6. How do threads get reused?</summary><p>A running worker loops, executing its first task and then retrieving tasks from the queue.</p></details><details><summary>7. execute vs submit?</summary><p>execute accepts Runnable and returns void. submit accepts Runnable/Callable and returns a Future.</p></details><details><summary>8. Where does submit come from?</summary><p>For ThreadPoolExecutor, AbstractExecutorService implements it and wraps the task in a RunnableFuture before calling execute.</p></details><details><summary>9. What happens when the pool is full?</summary><p>After core workers are busy, tasks queue; when the queue fills, workers may grow toward max, then rejection policy applies.</p></details><details><summary>10. What is Future.get()?</summary><p>A blocking call when result is incomplete; returns a value or throws a relevant exception.</p></details><details><summary>11. What is invokeAll vs invokeAny?</summary><p>invokeAll waits for all tasks and returns Futures in input order; invokeAny returns a successful result and cancels unfinished tasks.</p></details><details><summary>12. Does shutdown() interrupt all running work?</summary><p>No. It rejects new tasks while allowing accepted tasks to finish.</p></details><details><summary>13. Can shutdownNow() guarantee all threads stop?</summary><p>No. It attempts interruption; tasks must cooperate.</p></details><details><summary>14. What is a bounded queue?</summary><p>A queue with fixed capacity to limit waiting work and surface overload.</p></details><details><summary>15. Is ExecutorService thread-safe?</summary><p>Standard executor implementations support concurrent submissions; tasks accessing shared mutable state still need synchronization.</p></details><details><summary>16. Do virtual threads replace ExecutorService?</summary><p>No. newVirtualThreadPerTaskExecutor returns an ExecutorService.</p></details><details><summary>17. Should virtual threads be pooled?</summary><p>Normally no: create one per task. Use separate limits for scarce resources.</p></details><details><summary>18. Why are virtual threads useful for I/O?</summary><p>Supported blocking operations can unmount the virtual thread, freeing its carrier for other work.</p></details><details><summary>19. Are virtual threads faster for CPU work?</summary><p>Not inherently; CPU throughput remains limited by available CPU cores.</p></details><details><summary>20. How do you size a platform pool?</summary><p>Start near CPU count for CPU-heavy tasks; I/O-heavy workloads may benefit from more workers. Consider downstream capacity and load tests.</p></details><details><summary>21. What is CallerRunsPolicy?</summary><p>The submitting thread executes the rejected task when the executor is still running, slowing submissions.</p></details><details><summary>22. What is thread starvation?</summary><p>Tasks cannot progress because workers are occupied, often waiting for work that cannot get a worker.</p></details><details><summary>23. Can Future.get(timeout) stop a task?</summary><p>No. It only limits the waiting time. Cancellation is a separate action.</p></details><details><summary>24. Why not create a pool for each API request?</summary><p>It adds overhead, fragments capacity, and can exhaust resources. Reuse a managed executor.</p></details><details><summary>25. What is the difference between parallelism and concurrency?</summary><p>Concurrency is having multiple tasks in progress; parallelism is executing multiple tasks at the same instant.</p></details></div><h3>Knowledge check</h3><div id="quiz" class="quiz"></div><h3>Learning progress</h3><div class="lab"><div class="labhead"><b>Completed lessons</b><strong id="progressText">0%</strong></div><div class="progress"><span id="learnProgress"></span></div><div id="checklist"></div><button id="clearProgress">Reset progress</button><p class="small">Progress is stored in this browser when local storage is available. It is not sent anywhere.</p></div>
+</section>
+<section id="sources"><div class="eyebrow">REFERENCE</div><h2>Official Java documentation</h2><p>For deeper reading, use the Java API and OpenJDK design documents. The guide itself is offline; reference links require internet access.</p><ul><li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html">Oracle Java 21 — ExecutorService</a></li><li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Executors.html">Oracle Java 21 — Executors</a></li><li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html">Oracle Java 21 — ThreadPoolExecutor</a></li><li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/AbstractExecutorService.html">Oracle Java 21 — AbstractExecutorService</a></li><li><a href="https://openjdk.org/jeps/444">OpenJDK JEP 444 — Virtual Threads</a></li><li><a href="https://openjdk.org/jeps/491">OpenJDK JEP 491 — Synchronize Virtual Threads without Pinning</a></li></ul><p class="footer">All dynamic diagrams are educational simulations of representative schedules, not live Java execution. Java examples are separate Main.java programs; run one at a time. Outputs are illustrative and may vary.</p></section></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), html=(id,s)=>$(id).innerHTML=s, set=(id,s)=>$(id).textContent=s;
+const chip=(n,kind='run',prefix='Task ')=>`<span class="chip ${kind}">${prefix}${n}</span>`, chips=(a,kind,prefix)=>a.length?a.map(n=>chip(n,kind,prefix)).join(''):'<span class="small">Empty</span>';
+const node=(title,subtitle='',kind='')=>`<div class="node ${kind}"><b>${title}</b><small>${subtitle}</small></div>`, arrow=(txt='')=>`<div class="arrow"><strong>↓</strong>${txt}</div>`, stat=(label,n)=>`<div class="stat"><strong>${n}</strong>${label}</div>`;
+const val=(id,min,max)=>Math.max(min,Math.min(max,Math.floor(Number($(id).value)||0)));
+const titles=[...document.querySelectorAll('main section[id^="s"] h2')];const lessons=titles.filter(x=>x.parentElement.id!=='sources');html('toc',lessons.map((x,i)=>`<a href="#${x.parentElement.id}">${String(i+1).padStart(2,'0')} · ${x.textContent}</a>`).join('')+'<a href="#sources">References</a>');
+// Fixed pool creation and execution
+const fixed=[
+['JVM starts main thread','JVM','main()','No pool, queue or worker exists yet.',[-1,-1],[],[],0,'main'],
+['Application calls factory','Main thread','Executors.newFixedThreadPool(2)','The developer chooses two workers. Executors receives the requested size.',[-1,-1],[],[],0,'factory'],
+['Create and configure executor','Executors + constructor','new ThreadPoolExecutor(...)','The factory creates the queue and concrete executor; the constructor uses the default thread factory and rejection policy. Zero threads exist initially.',[-1,-1],[],[],1,'pool'],
+['Submit Task 1','ThreadPoolExecutor + ThreadFactory','execute(task1) → addWorker → newThread → start','A Worker is created, asks ThreadFactory for a Thread, then the executor starts it. Task 1 runs directly as its first task.',[1,-1],[],[],1,'w1'],
+['Submit Task 2','ThreadPoolExecutor + ThreadFactory','execute(task2) → addWorker','Core size has not been reached. Create a second Worker and Thread; execute Task 2.',[1,2],[],[],1,'w2'],
+['Submit Task 3','ThreadPoolExecutor','workQueue.offer(task3)','Both workers are busy and core size equals max size. Task 3 waits in the queue.',[1,2],[3],[],1,'queue'],
+['Submit Task 4','ThreadPoolExecutor','workQueue.offer(task4)','Task 4 joins the queue behind Task 3.',[1,2],[3,4],[],1,'queue'],
+['Submit Task 5','ThreadPoolExecutor','workQueue.offer(task5)','Two workers run tasks; three tasks are waiting.',[1,2],[3,4,5],[],1,'queue'],
+['Request orderly shutdown','Main thread','executor.shutdown()','New tasks are rejected, but all five previously accepted tasks can finish.',[1,2],[3,4,5],[],2,'pool'],
+['Reuse Worker 1','Worker 1','task1.run() ends → getTask() → task3.run()','Thread 1 completes Task 1 and retrieves Task 3. No new thread is created.',[3,2],[4,5],[1],2,'w1'],
+['Reuse Worker 2','Worker 2','getTask() → task4.run()','Thread 2 completes Task 2 and retrieves Task 4.',[3,4],[5],[1,2],2,'w2'],
+['Last waiting task starts','Worker 1','getTask() → task5.run()','Thread 1 finishes Task 3 and retrieves Task 5. The queue becomes empty.',[5,4],[],[1,2,3],2,'w1'],
+['Worker 2 exits','Worker 2','getTask() returns null','Task 4 completes; because shutdown was requested and the queue is empty, Worker 2 exits.',[5,0],[],[1,2,3,4],2,'w2'],
+['Executor terminates','ThreadPoolExecutor','isTerminated() == true','Task 5 completes and the last worker exits. All accepted work is complete.',[0,0],[],[1,2,3,4,5],3,'pool']];
+let fi=0, fTimer=null;
+function renderFixed(){let [title,actor,code,desc,w,q,d,state,focus]=fixed[fi];set('fixedCount',`Step ${fi+1} of ${fixed.length}`);$('fixedProgress').style.width=`${(fi+1)/fixed.length*100}%`;$('fixedSlider').value=fi;$('fixedPrev').disabled=fi===0;$('fixedNext').disabled=fi===fixed.length-1;html('fixedView',`<h3>${title}</h3><div class="node"><code>${code}</code></div><div class="diagram">${node('Main thread','Developer writes and submits tasks','violet '+(focus==='main'?'focus':''))}${arrow('calls factory')}${node('Executors','newFixedThreadPool(2)','blue '+(focus==='factory'?'focus':''))}${arrow('creates and returns')}<div class="poolbox ${state===0?'dim':''} ${focus==='pool'?'focus':''}"><div class="pooltitle">ThreadPoolExecutor · ${['Not created','RUNNING','SHUTDOWN','TERMINATED'][state]}</div>${node('ThreadFactory',state?'Creates threads on request':'Not initialized','violet')}${arrow('Worker creation / start')}<div class="grid2">${w.map((t,i)=>node('Worker '+(i+1)+' / Thread '+(i+1),t>0?'Task '+t+' running':t===0?'Terminated':'Not created',(t>0?'green':'dim')+(focus==='w'+(i+1)?' focus':''))).join('')}</div><div class="arrow"><strong>↑</strong>workers retrieve waiting tasks</div><div class="node amber ${focus==='queue'?'focus':''}"><b>LinkedBlockingQueue</b><div class="chips">${state?chips(q,'wait'):'Not created'}</div></div></div></div><div class="grid3">${stat('Running',w.filter(x=>x>0).length)}${stat('Waiting',q.length)}${stat('Completed',d.length+'/5')}</div><div class="chips" style="margin-top:12px">${d.length?chips(d,'done'):'No completed tasks yet'}</div><div class="explain"><b>Who: ${actor}</b><p>${desc}</p></div>`);if(fi===fixed.length-1)stopFixed()}
+function stopFixed(){clearInterval(fTimer);fTimer=null;set('fixedPlay','Auto play')}
+function fmove(n){fi=Math.max(0,Math.min(fixed.length-1,n));renderFixed()}
+$('fixedNext').onclick=()=>{stopFixed();fmove(fi+1)};$('fixedPrev').onclick=()=>{stopFixed();fmove(fi-1)};$('fixedReset').onclick=()=>{stopFixed();fmove(0)};$('fixedSlider').oninput=e=>{stopFixed();fmove(+e.target.value)};$('fixedPlay').onclick=()=>{if(fTimer){stopFixed();return}if(fi===fixed.length-1)fmove(0);set('fixedPlay','Pause');fTimer=setInterval(()=>fmove(fi+1),1250)};renderFixed();
+// Hierarchy
+const hierarchy=[['Executor','Interface','violet','void execute(Runnable command);','Defines the smallest execution contract. It does not create threads.',''],['ExecutorService','Interface','violet','interface ExecutorService extends Executor { ... }','Adds submit(), shutdown(), invokeAll(), invokeAny(), awaitTermination() and more.','extends'],['AbstractExecutorService','Abstract class','amber','abstract class AbstractExecutorService implements ExecutorService { ... }','Implements common submission methods and normally wraps tasks in FutureTask.','implements'],['ThreadPoolExecutor','Concrete class','green','class ThreadPoolExecutor extends AbstractExecutorService { ... }','Actual object manages Worker instances, the queue and task execution.','extends'],['Executors','Separate factory class','blue','Executors.newFixedThreadPool(2);','Creates and returns a ThreadPoolExecutor. It is not in the inheritance hierarchy.','creates (not inheritance)']];let hi=0;
+function renderHierarchy(){html('hierarchy',hierarchy.map((x,i)=>(i?`<div class="arrow"><strong>↑</strong>${x[5]}</div>`:'')+`<button data-h="${i}" class="node ${x[2]}" aria-pressed="${hi===i}"><b>${x[0]}</b><small>${x[1]}</small></button>`).join(''));let x=hierarchy[hi];html('hierDetail',`<span class="small">Layer ${hi+1} of 5</span><h3>${x[0]}</h3><p>${x[1]}</p><div class="code"><pre><code>${x[3]}</code></pre></div><p>${x[4]}</p>`);$('hierPrev').disabled=hi===0;$('hierNext').disabled=hi===4;document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{hi=+b.dataset.h;renderHierarchy()})} $('hierPrev').onclick=()=>{hi--;renderHierarchy()};$('hierNext').onclick=()=>{hi++;renderHierarchy()};renderHierarchy();
+// Future
+const fs=[['Create Callable','Main constructs a Callable returning 30.','Not submitted','Not running','No Future'],['submit() returns Future','Task is accepted and a Future handle is returned.','Doing other work','Executing','Pending'],['Call get()','Main calls get() before the result is available.','Blocked on get()','Executing','Pending'],['Task completes','Callable returns 30. FutureTask records the result.','Wakes up','Completed','Result: 30'],['Main continues','get() returns 30. Main can continue.','Prints 30','Available for next task','Completed: 30']];let fsi=0;function renderFuture(){let x=fs[fsi];set('futureCount',`Step ${fsi+1}/${fs.length}`);html('futureView',`<h3>${x[0]}</h3><div class="grid3">${node('Main thread',x[2],'violet')}${node('Future',x[4],'amber')}${node('Worker thread',x[3],'green')}</div><p>${x[1]}</p>`);$('futureNext').disabled=fsi===fs.length-1}$('futureReset').onclick=()=>{fsi=0;renderFuture()};$('futureNext').onclick=()=>{fsi++;renderFuture()};renderFuture();
+// execute vs submit
+let method='execute',mi=0;const paths={execute:[['Main thread','execute(runnable)'],['ThreadPoolExecutor','execute(command)'],['Worker or queue','Accept the task'],['Worker thread','runnable.run()'],['Completion','No Future returned']],submit:[['Main thread','submit(callable)'],['AbstractExecutorService','submit() calls newTaskFor()'],['FutureTask','Wraps Callable as RunnableFuture'],['ThreadPoolExecutor','execute(futureTask); then submit returns the Future'],['Worker thread','futureTask.run() invokes callable.call()'],['FutureTask','Stores result or exception'],['Main thread','future.get() reads result (may be called earlier)']]};function renderMethod(){let p=paths[method];$('executeTab').setAttribute('aria-pressed',method==='execute');$('submitTab').setAttribute('aria-pressed',method==='submit');html('methodView',`<p class="small">Call ${mi+1} of ${p.length}; illustrative ordering, worker may run before submit returns.</p><div class="diagram">${p.map((x,i)=>(i?arrow():'')+node(x[0],x[1],i===mi?'blue focus':i>mi?'dim':'green')).join('')}</div>`);$('methodNext').disabled=mi===p.length-1}$('executeTab').onclick=()=>{method='execute';mi=0;renderMethod()};$('submitTab').onclick=()=>{method='submit';mi=0;renderMethod()};$('methodReset').onclick=()=>{mi=0;renderMethod()};$('methodNext').onclick=()=>{mi++;renderMethod()};renderMethod();
+const types=[['Fixed','Queue: Tasks 3, 4, 5','Worker 1: Task 1','Worker 2: Task 2','Two reusable workers. Excess tasks wait.'],['Single','Queue: Tasks 2, 3','Worker 1: Task 1','','Sequential execution; replacement worker if needed.'],['Cached','Direct handoff (SynchronousQueue)','Worker 1: Task 1','Worker 2: Task 2 · more if needed','Creates new workers when no idle worker is available; idle workers time out.'],['Scheduled','Delayed task queue','Worker: run when eligible','Recurring task schedule','Run after a delay or periodically.'],['Work stealing','Multiple work queues','Worker 1: local tasks','Worker 2: steals work when idle','ForkJoinPool enables parallel processing; no order guarantee.'],['Virtual','One virtual thread per task','VT 1 / VT 2 / VT 3','JVM carrier scheduler','Virtual threads can unmount during supported waits.']];let ti=0;function renderTypes(){html('typeTabs',types.map((t,i)=>`<button data-type="${i}" aria-pressed="${ti===i}">${t[0]}</button>`).join(''));let t=types[ti];html('typeView',`<div class="diagram">${node('Incoming tasks','Task submission','blue')}${arrow()}${node(t[1],'','amber')}${arrow()}<div class="grid2">${node(t[2],'','green')}${t[3]?node(t[3],'','green'):''}</div></div><p>${t[4]}</p>`);document.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{ti=+b.dataset.type;renderTypes()})}renderTypes();
+// Bounded capacity
+let capState;function initCap(){let c=val('core',1,8),m=Math.max(c,val('max',1,12)),q=val('capacity',1,12),n=val('incoming',0,30),policy=$('policy').value; $('max').value=m;let running=[],waiting=[],rejected=[],caller=[],log=[];for(let i=1;i<=n;i++){if(running.length<c){running.push(i);log.push(`Task ${i}: create core worker`)}else if(waiting.length<q){waiting.push(i);log.push(`Task ${i}: enqueue`)}else if(running.length<m){running.push(i);log.push(`Task ${i}: queue full; create extra worker`)}else if(policy==='CallerRunsPolicy'){caller.push(i);log.push(`Task ${i}: caller runs synchronously`)}else if(policy==='DiscardOldestPolicy'){let old=waiting.shift();rejected.push(old);waiting.push(i);log.push(`Task ${old}: discarded; Task ${i}: queued`)}else{rejected.push(i);log.push(`Task ${i}: ${policy==='AbortPolicy'?'rejected; exception':'discarded'}`)}}capState={c,m,q,n,policy,running,waiting,rejected,caller,done:[],log};renderCap()}
+function renderCap(){let a=capState;html('capacityView',`<div class="diagram"><div class="poolbox"><div class="pooltitle">Workers (${a.running.filter(Boolean).length} active / ${a.m} maximum)</div><div class="workers">${Array.from({length:a.m},(_,i)=>node((i<a.c?'Core':'Extra')+' worker '+(i+1),a.running[i]?'Task '+a.running[i]:i<a.running.length?'Idle':'Not created',a.running[i]?'green':'dim')).join('')}</div><div class="arrow"><strong>↑</strong>retrieve queued tasks</div><div class="node amber"><b>Waiting queue (${a.waiting.length}/${a.q})</b><div class="chips">${chips(a.waiting,'wait')}</div></div></div></div><div class="grid3">${stat('Running',a.running.filter(Boolean).length)}${stat('Waiting',a.waiting.length)}${stat('Rejected / dropped',a.rejected.length)}</div><div class="node red"><b>Rejected / dropped</b><div class="chips">${chips(a.rejected,'reject')}</div></div><div class="node"><b>Caller-runs tasks (completed synchronously in model)</b><div class="chips">${chips(a.caller,'done')}</div></div><div class="node green"><b>Worker tasks completed</b><div class="chips">${chips(a.done,'done')}</div></div><details><summary>Submission / completion log</summary><div class="small">${a.log.join('<br>')}</div></details><p class="small">Assumes initial workers remain occupied during submissions; CallerRunsPolicy may actually allow workers to finish during the caller's work. AbortPolicy model assumes caller catches each rejection and continues submitting.</p>`);$('capComplete').disabled=!a.running.some(Boolean)}
+['core','max','capacity','incoming','policy'].forEach(id=>$(id).onchange=initCap);$('capReset').onclick=()=>{$('core').value=2;$('max').value=4;$('capacity').value=3;$('incoming').value=8;$('policy').value='AbortPolicy';initCap()};$('capComplete').onclick=()=>{let a=capState,i=a.running.findIndex(Boolean),t=a.running[i];a.done.push(t);a.running[i]=a.waiting.shift()||0;a.log.push(`Task ${t}: completed; Worker ${i+1} ${a.running[i]?'takes Task '+a.running[i]:'idle'}`);renderCap()};initCap();
+// shutdown
+function shutdown(now){$('shutdownNormal').setAttribute('aria-pressed',!now);$('shutdownNow').setAttribute('aria-pressed',now);html('shutdownView',`<div class="diagram">${node('RUNNING','Accept new work','green')}${arrow(now?'shutdownNow()':'shutdown()')}${node(now?'STOP':'SHUTDOWN',now?'Reject new work; drain queue; attempt interruption':'Reject new work; finish accepted tasks',now?'red':'amber')}${arrow('when all workers finish')}${node('TERMINATED','No remaining workers','blue')}</div><p>${now?'Unstarted tasks are returned to the caller. Interruption is a request, not guaranteed termination.':'Previously accepted running and queued tasks finish. shutdown() itself does not wait.'}</p>`)}$('shutdownNormal').onclick=()=>shutdown(false);$('shutdownNow').onclick=()=>shutdown(true);shutdown(false);
+// microservices time bars
+function service(){let t=['productTime','inventoryTime','priceTime'].map(id=>val(id,1,10)),total=t.reduce((a,b)=>a+b,0),max=Math.max(...t),names=['Product','Inventory','Pricing'];const draw=(parallel)=>{let start=0;return `<div class="timeline">${t.map((x,i)=>{let s=parallel?0:start;start+=x;return `<div class="time-row"><span>${names[i]}</span><div class="track"><div class="bar ${parallel?'virtual':''}" style="left:${s/total*100}%;width:${x/total*100}%">${x}s</div></div></div>`}).join('')}</div>`};html('serviceView',`<b>Sequential · ${total}s</b>${draw(false)}<b>Concurrent · ${max}s</b>${draw(true)}<div class="grid3">${stat('Sequential',total+' s')}${stat('Concurrent',max+' s')}${stat('Time saved',Math.round((total-max)/total*100)+'%')}</div><p class="small">Common time scale: 0–${total}s. Assumes independent calls, three available workers and negligible overhead.</p>`)}['productTime','inventoryTime','priceTime'].forEach(id=>$(id).oninput=service);service();
+// virtual simulator
+const vs=[['First call begins',1,[2,3],[],1,[],[2,3],[],'Both execute Task 1.'],['First task waits',1,[2,3],[],2,[1],[3],[],'Platform worker remains occupied; VT 1 unmounts, VT 2 mounts.'],['Second VT waits',1,[2,3],[],3,[1,2],[],[],'VT 2 unmounts; VT 3 mounts on the same carrier.'],['All virtual tasks waiting',1,[2,3],[],0,[1,2,3],[],[],'Carrier is now free. Three virtual tasks are concurrently waiting for I/O.'],['First response returns',2,[3],[1],1,[2,3],[],[],'Traditional worker completes Task 1 and starts Task 2. VT 1 resumes.'],['Second response returns',2,[3],[1],2,[3],[],[1],'VT 1 completes and VT 2 resumes on the carrier.'],['Third response returns',2,[3],[1],3,[],[],[1,2],'VT 2 completes, VT 3 resumes.'],['Virtual tasks finish',2,[3],[1],0,[],[],[1,2,3],'Virtual tasks complete while the traditional worker is still waiting.'],['Traditional third task',3,[],[1,2],0,[],[],[1,2,3],'Traditional Task 2 completes; Task 3 starts.'],['All complete',0,[],[1,2,3],0,[],[],[1,2,3],'Both finish. The exact order is a teaching example.']];let vi=0,vTimer=null;
+function renderVT(){let [title,p,pq,pd,v,vw,vq,vd,desc]=vs[vi];set('vtCount',`Step ${vi+1}/${vs.length}`);html('vtView',`<h3>${title}</h3><div class="grid2"><div class="poolbox"><b>1 platform worker</b><div class="diagram"><div class="node amber"><b>Waiting queue</b><div class="chips">${chips(pq,'wait')}</div></div>${arrow()}${node('Platform Thread',p?'Task '+p+(vi===0?' calling API':' active / waiting for API'):'Idle','blue')}${node('OS Thread',p?'Occupied by worker':'Available','')}</div>${stat('Completed',pd.length+'/3')}</div><div class="poolbox"><b>1 carrier thread (model)</b><div class="diagram"><div class="node blue"><b>Ready virtual threads</b><div class="chips">${chips(vq,'run','VT ')}</div></div>${arrow()}${node('Carrier Thread',v?'VT '+v+' mounted':'Available','green')}<div class="node amber"><b>Unmounted / waiting</b><div class="chips">${chips(vw,'wait','VT ')}</div></div></div>${stat('Completed',vd.length+'/3')}</div></div><p>${desc}</p>`);$('vtPrev').disabled=vi===0;$('vtNext').disabled=vi===vs.length-1;if(vi===vs.length-1)stopVT()}
+function stopVT(){clearInterval(vTimer);vTimer=null;set('vtPlay','Auto play')}function vmove(n){vi=Math.max(0,Math.min(vs.length-1,n));renderVT()}$('vtNext').onclick=()=>{stopVT();vmove(vi+1)};$('vtPrev').onclick=()=>{stopVT();vmove(vi-1)};$('vtReset').onclick=()=>{stopVT();vmove(0)};$('vtPlay').onclick=()=>{if(vTimer){stopVT();return}if(vi===vs.length-1)vmove(0);set('vtPlay','Pause');vTimer=setInterval(()=>vmove(vi+1),1300)};renderVT();
+// benchmark and permits
+function bench(){let n=val('benchTasks',1,100000),t=val('benchThreads',1,1000),w=val('benchWait',1,10000),l=val('benchLimit',1,100000),p=Math.ceil(n/Math.min(t,l))*w/1000,v=Math.ceil(n/l)*w/1000,fmt=x=>Number(x.toFixed(3)).toLocaleString()+' s';html('benchView',`<p><b>Fixed pool · ${fmt(p)}</b></p><div class="track"><div class="bar" style="width:100%"></div></div><p><b>Virtual threads · ${fmt(v)}</b></p><div class="track"><div class="bar virtual" style="width:${v/p*100}%"></div></div><div class="grid3" style="margin-top:12px">${stat('Platform batches',Math.ceil(n/Math.min(t,l)))}${stat('Virtual batches',Math.ceil(n/l))}${stat('Ideal speed ratio',Number((p/v).toFixed(2))+'×')}</div><p class="small">Formula: ceil(tasks / effective concurrency) × wait time. Assumes zero CPU work, all waits independent, uniform latency, no scheduling overhead, and no other limits. Real systems differ.</p>`)}['benchTasks','benchThreads','benchWait','benchLimit'].forEach(id=>$(id).oninput=bench);bench();
+function db(){let n=val('dbTasks',1,10000),p=val('dbPermits',1,1000),a=Math.min(n,p);html('dbView',`<div class="diagram">${node(n.toLocaleString()+' virtual tasks','Independent requests','green')}${arrow('acquire permit')}${node('Semaphore / connection pool',p+' permits available','amber')}${arrow()}${node('Database',a+' active operations','blue')}</div><div class="grid3">${stat('Active',a.toLocaleString())}${stat('Waiting',(n-a).toLocaleString())}${stat('Batches',Math.ceil(n/p))}</div>`)}['dbTasks','dbPermits'].forEach(id=>$(id).oninput=db);db();
+const quiz=[['Who creates the actual Thread object?',['ExecutorService interface','ThreadFactory','BlockingQueue'],1,'ThreadFactory creates Thread objects when the executor requests them.'],['What is the initial worker count after newFixedThreadPool(2)?',['0 by default','2 immediately','5'],0,'Core workers are created on demand unless prestarted.'],['Core = 2, max = 4, queue = 3; no tasks finish. Which task is first rejected?',['Task 5','Task 7','Task 8'],2,'2 core + 3 queued + 2 extra = 7 accepted.'],['Does submit() return the completed result?',['Yes','No, returns a Future','Only with Runnable'],1,'Future represents the eventual outcome; get() can wait.'],['What is best for thousands of independent blocking I/O operations on Java 21?',['Virtual thread per task, with downstream limits','Thousands of platform threads always','Single thread executor'],0,'Virtual threads can release carriers while blocked.'],['What does shutdown() do?',['Force stop all threads','Reject new tasks, finish accepted tasks','Clear queue immediately'],1,'Orderly shutdown lets accepted tasks complete.']];html('quiz',quiz.map((x,i)=>`<div class="lab"><b>${i+1}. ${x[0]}</b>${x[1].map((a,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${a}</label>`).join('')}<div class="feedback" id="feedback${i}" aria-live="polite"></div></div>`).join(''));quiz.forEach((q,i)=>document.querySelectorAll(`[name=q${i}]`).forEach(el=>el.onchange=()=>{let correct=+el.value===q[2];let e=$('feedback'+i);e.textContent=(correct?'Correct. ':'Not quite. ')+q[3];e.style.color=correct?'var(--green)':'var(--red)'}));
+let checked=[];try{checked=JSON.parse(localStorage.getItem('executor-lab-progress-v1')||'[]');if(!Array.isArray(checked))checked=[]}catch{}function progress(){checked=checked.filter(i=>Number.isInteger(i)&&i>=0&&i<lessons.length);let pct=Math.round(checked.length/lessons.length*100);set('progressText',`${checked.length}/${lessons.length} · ${pct}%`);set('navprogress',`Learning progress: ${pct}%`);$('learnProgress').style.width=pct+'%';try{localStorage.setItem('executor-lab-progress-v1',JSON.stringify(checked))}catch{}}html('checklist',lessons.map((x,i)=>`<label class="checkline"><input type="checkbox" data-check="${i}" ${checked.includes(i)?'checked':''}> ${i+1}. ${x.textContent}</label>`).join(''));document.querySelectorAll('[data-check]').forEach(el=>el.onchange=()=>{let i=+el.dataset.check;checked=el.checked?[...new Set([...checked,i])]:checked.filter(x=>x!==i);progress()});$('clearProgress').onclick=()=>{checked=[];document.querySelectorAll('[data-check]').forEach(e=>e.checked=false);progress()};progress();
+// Copy code with fallback for local file origins
+for(const b of document.querySelectorAll('.copy'))b.onclick=async()=>{let txt=b.closest('.code').querySelector('code').textContent;try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(txt)}catch{let ta=document.createElement('textarea');ta.value=txt;document.body.append(ta);ta.select();let ok=document.execCommand('copy');ta.remove();if(!ok){b.textContent='Select code manually';return}}b.textContent='Copied';setTimeout(()=>b.textContent='Copy code',1100)};
+</script></body></html>

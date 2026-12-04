@@ -1,4 +1,4 @@
-package com.example.comparable;
+package com.example.example.comparable;
 
 public class Comparable18ThreeObjectRelations {
     record Rank(int n) implements Comparable<Rank> {

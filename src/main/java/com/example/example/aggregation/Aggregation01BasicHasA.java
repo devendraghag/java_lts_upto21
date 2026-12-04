@@ -1,4 +1,4 @@
-package com.example.aggregation;
+package com.example.example.aggregation;
 
 /** A Car has an Engine, but the Engine can exist independently. */
 public class Aggregation01BasicHasA {

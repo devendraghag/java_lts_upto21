@@ -1,4 +1,4 @@
-package com.example.comparable;
+package com.example.example.comparable;
 import java.util.*;
 public class Comparable07PersonByAge {
     record Person(String name, int age) implements Comparable<Person> {

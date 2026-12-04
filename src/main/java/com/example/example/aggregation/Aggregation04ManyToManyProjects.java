@@ -1,4 +1,4 @@
-package com.example.aggregation;
+package com.example.example.aggregation;
 
 import java.util.ArrayList;
 import java.util.List;

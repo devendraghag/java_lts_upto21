@@ -1,4 +1,4 @@
-package com.example.comparable;
+package com.example.example.comparable;
 
 import java.util.*;
 

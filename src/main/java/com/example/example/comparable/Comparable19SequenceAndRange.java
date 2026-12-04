@@ -1,4 +1,4 @@
-package com.example.comparable;
+package com.example.example.comparable;
 
 public class Comparable19SequenceAndRange {
     record N(int n) implements Comparable<N> {

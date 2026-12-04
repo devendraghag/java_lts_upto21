@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spliterator · Java learning lab</title>
+<style>
+:root{color-scheme:light;--ink:#172f30;--quiet:#536968;--line:#ccdad4;--paper:#f6f8f3;--accent:#106453;--mint:#d9eee0}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif}
+header{background:#173c36;color:white;padding:14px max(5vw,20px);font-weight:650;letter-spacing:.03em}header span{color:#b7daca;font-weight:400}
+main{max-width:1170px;margin:42px auto;padding:0 24px}h1{font:normal clamp(40px,6vw,70px)/1.05 Georgia,serif;margin:0 0 12px;letter-spacing:-.045em}
+.intro{margin:0 0 28px;color:var(--quiet)}.layout{display:grid;grid-template-columns:minmax(205px,260px) minmax(0,1fr);gap:24px;align-items:start}
+nav,article{background:white;border:1px solid var(--line);border-radius:14px}nav{padding:14px}nav h2{font-size:14px;margin:2px 10px 10px}
+button,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #ae6819;outline-offset:2px}
+nav button{width:100%;display:flex;gap:12px;align-items:center;text-align:left;background:white;border:none;border-radius:6px;padding:8px;font-size:14px}
+nav button span,.count,code{font-family:Consolas,monospace}nav button span{color:var(--quiet)}nav button[aria-current=true]{background:var(--mint);font-weight:650}nav button:hover{background:#edf5ee}
+article{padding:clamp(16px,3vw,32px)}h2{margin:0;font-size:27px;line-height:1.25}article>p{color:var(--quiet);margin:8px 0 20px}
+.board{border:1px solid var(--line);background:#f5f8f4;border-radius:10px;padding:16px}.lane+.lane{margin-top:14px}.lane strong{font-size:13px;color:var(--quiet)}.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:5px}.chip{padding:5px 10px;background:white;border:1px solid #acc5ba;border-radius:6px}.empty{color:var(--quiet);font-style:italic}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:16px 0}.controls button,select{border:1px solid var(--line);background:white;border-radius:6px;padding:7px 12px}
+.controls .primary{background:var(--accent);color:white;border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}.count{font-size:13px;margin-left:auto}
+.trace{background:#183630;color:#eef8ef;border-radius:10px;padding:18px}.trace code{color:#a7e4c4;overflow-wrap:anywhere}.trace p{margin:8px 0 0}
+h3{font-size:16px;margin:22px 0 6px}ol{margin:0;padding-left:1.6em}li{padding:2px 0}a{color:var(--accent)}.source{display:inline-block;margin-top:20px;font-size:14px}
+label{display:block;margin-bottom:12px}select{margin-left:6px}@media(max-width:720px){main{margin:24px auto;padding:0 14px}.layout{grid-template-columns:1fr;gap:12px}nav{display:flex;gap:4px;overflow-x:auto}nav h2{display:none}nav button{width:auto;white-space:nowrap}article{padding:16px}}
+.reference{margin-top:24px;min-width:0}.reference details{border-top:1px solid var(--line);padding:14px 0}.reference h2{margin-bottom:16px}.reference summary{cursor:pointer;font-weight:650}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{padding:8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{background:#edf5ee}pre{background:#edf4ef;padding:12px;border-radius:6px;overflow:auto}.reference p{max-width:80ch}#log li{white-space:pre-line}.source[hidden]{display:none}
+
+.hero{padding:12px 0 28px}.hero .intro{max-width:68ch;margin:16px 0 20px;font-size:18px}.launch{display:inline-block;background:var(--accent);color:white;text-decoration:none;border-radius:7px;padding:10px 16px}.chapters{display:flex;gap:8px 20px;flex-wrap:wrap;padding:12px 16px}.chapters a{font-size:14px;font-weight:600;text-underline-offset:4px}
+#lab{margin:36px 0}#lab>p{max-width:75ch;color:var(--quiet)}.reference>p{margin-top:8px}.reference summary:hover{color:var(--accent)}section,article,details{scroll-margin-top:16px}footer{padding:24px 0}#production-questions h3{color:var(--accent)}#lessons .group{font-size:12px;font-weight:700;color:var(--quiet);padding:8px}
+@media(max-width:720px){#lessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;overflow:visible}#lessons .group{grid-column:1/-1}#lessons button{white-space:normal;text-align:left}.chapters{overflow:visible}.layout>*{min-width:0}.reference{padding:16px}.scroll{max-width:100%}}
+</style>
+</head>
+<body>
+<header>Java <span>/ Learning lab</span></header>
+<main id="top">
+<div class="hero"><h1>Spliterator in Java</h1>
+<p class="intro">A spliterator keeps track of the elements left to visit. One call can consume the next element. Another can hand part of the remaining work to a second spliterator.</p>
+<a class="launch" href="#lab">Start the interactive lessons ?</a></div>
+<nav class="chapters" aria-label="Guide sections"><a href="#reference">Fundamentals</a><a href="#lab">Interactive lessons</a><a href="#api">API reference</a><a href="#cases">Worked examples</a><a href="#production-questions">Production Q&amp;A</a></nav>
+<article class="reference" id="reference"><h2>Choose a traversal interface</h2>
+<p>Use an iterator to walk a collection, a list iterator to navigate or edit a list, and a spliterator when a traversal needs to describe or divide its remaining input.</p>
+<details open><summary>Iterator vs ListIterator vs Spliterator</summary>
+<div class="scroll"><table><thead><tr><th>Feature</th><th>Iterator</th><th>ListIterator</th><th>Spliterator</th></tr></thead><tbody>
+<tr><th>Introduced</th><td>Java 1.2</td><td>Java 1.2</td><td>Java 8</td></tr>
+<tr><th>Forward traversal</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><th>Backward traversal</th><td>No</td><td>Yes</td><td>No</td></tr>
+<tr><th>Remove</th><td>Optional</td><td>Optional</td><td>No</td></tr>
+<tr><th>Add or replace</th><td>No</td><td>Optional</td><td>No</td></tr>
+<tr><th>Split remaining elements</th><td>No</td><td>No</td><td>Yes, if the source can split</td></tr>
+<tr><th>Parallel traversal support</th><td>No</td><td>No</td><td>Independent partitions for execution by a framework</td></tr>
+<tr><th>Estimate size or report characteristics</th><td>No</td><td>No</td><td>Yes</td></tr>
+<tr><th>Choose it when you need to…</th><td>Move forward or remove the current element</td><td>Move both ways or edit a list while traversing</td><td>Partition data or expose a custom source to streams</td></tr>
+</tbody></table></div><p>Optional modifications depend on the underlying collection. For example, an iterator over an unmodifiable list cannot remove elements.</p></details>
+<details><summary>Interview question · Why introduce Spliterator?</summary>
+<p>Iterator gives you a forward cursor. ListIterator adds backward traversal and optional list edits. Neither interface lets a caller hand off an independent part of its remaining work. Spliterator adds that operation through <code>trySplit()</code>. Size estimates and source characteristics help a stream decide how to partition and process the input.</p>
+<p><strong>Iterator</strong> traverses. <strong>ListIterator</strong> navigates and edits. <strong>Spliterator</strong> splits and traverses.</p></details></article>
+<section id="lab"><h2>Interactive lessons</h2><p>Choose a lesson and advance one call at a time. The board shows what remains. The execution log records what each call did.</p>
+<div class="layout"><nav id="lessons" aria-label="Lessons"><h2>Lessons</h2></nav>
+<article><h2 id="title"></h2><p id="goal"></p><div id="options"></div>
+<div class="board" id="board" aria-label="Current elements"></div>
+<div class="controls"><button class="primary" id="step">Next step →</button><button id="back">Back</button><button id="reset">Reset</button><span class="count" id="count"></span></div>
+<div class="trace" aria-live="polite"><code id="operation"></code><p id="note"></p></div>
+<h3>Execution log</h3><div id="log"></div><a class="source" id="source">Open Java source ↗</a>
+</article></div><noscript>Enable JavaScript to run the interactive lessons.</noscript>
+</section>
+<article class="reference" id="api"><h2>API reference</h2>
+<p>Look up a method, decode a flag, or check the output of the Java example. <a href="#lab" data-lesson="4">Inspect flags in the lab ?</a></p>
+<details id="important-methods"><summary>Seven traversal and inspection methods</summary>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Explanation</th></tr></thead><tbody>
+<tr><td><code>tryAdvance(action)</code></td><td>Visit one element and return true, or return false if exhausted.</td></tr>
+<tr><td><code>forEachRemaining(action)</code></td><td>Visit every remaining element.</td></tr>
+<tr><td><code>trySplit()</code></td><td>Transfer part of the remaining traversal to another spliterator, or return null if splitting is unavailable.</td></tr>
+<tr><td><code>estimateSize()</code></td><td>Estimate how many elements remain. An unknown estimate may be Long.MAX_VALUE.</td></tr>
+<tr><td><code>characteristics()</code></td><td>Return a bit mask describing the source’s guarantees.</td></tr>
+<tr><td><code>getExactSizeIfKnown()</code></td><td>Return the size estimate for a SIZED spliterator, or −1 otherwise.</td></tr>
+<tr><td><code>hasCharacteristics(flags)</code></td><td>Return true if the spliterator reports every requested characteristic. For example, <code>sp.hasCharacteristics(Spliterator.ORDERED | Spliterator.SIZED)</code> checks for both encounter order and a known size.</td></tr>
+</tbody></table></div></details>
+<details id="characteristic-flags"><summary>Spliterator characteristics</summary>
+<p>The eight integer flags in <code>java.util.Spliterator</code> describe guarantees a source reports to its callers. The Stream API can use these guarantees when planning sequential and parallel operations.</p>
+<div class="scroll"><table><thead><tr><th>Characteristic</th><th>Guarantee</th><th>Example source</th><th>Why it matters</th><th>Decimal</th><th>Hexadecimal</th></tr></thead><tbody>
+<tr><th><code>ORDERED</code></th><td>Elements have a defined encounter order.</td><td>ArrayList</td><td>An ordered operation can preserve encounter order.</td><td>16</td><td><code>0x00000010</code></td></tr>
+<tr><th><code>DISTINCT</code></th><td>No two elements are equal.</td><td>HashSet</td><td>A stream can skip redundant duplicate removal.</td><td>1</td><td><code>0x00000001</code></td></tr>
+<tr><th><code>SORTED</code></th><td>Encounter order follows a defined sort order.</td><td>TreeSet</td><td>Sorting may be redundant when the required order matches.</td><td>4</td><td><code>0x00000004</code></td></tr>
+<tr><th><code>SIZED</code></th><td>Before traversal or splitting, the size estimate is exact if the source stays structurally unchanged.</td><td>ArrayList</td><td>A known count can guide storage allocation.</td><td>64</td><td><code>0x00000040</code></td></tr>
+<tr><th><code>SUBSIZED</code></th><td>Every spliterator produced by splitting is also SIZED and SUBSIZED.</td><td>ArrayList</td><td>A parallel operation can use exact partition sizes.</td><td>16384</td><td><code>0x00004000</code></td></tr>
+<tr><th><code>NONNULL</code></th><td>Every element is non-null.</td><td>ConcurrentLinkedQueue</td><td>Consumers can rely on receiving non-null elements.</td><td>256</td><td><code>0x00000100</code></td></tr>
+<tr><th><code>IMMUTABLE</code></th><td>The traversal sees a structurally stable source.</td><td>CopyOnWriteArrayList snapshot</td><td>Later list changes leave the captured snapshot intact.</td><td>1024</td><td><code>0x00000400</code></td></tr>
+<tr><th><code>CONCURRENT</code></th><td>The underlying source supports concurrent modification without external synchronization.</td><td>ConcurrentHashMap key set</td><td>Traversal can overlap updates according to the collection’s consistency policy.</td><td>4096</td><td><code>0x00001000</code></td></tr>
+</tbody></table></div>
+<h3>Checking all eight flags</h3>
+<pre><code>import java.util.Arrays;
+import java.util.List;
+import java.util.Spliterator;
+
+public class Main {
+    public static void main(String[] args) {
+        List&lt;Integer&gt; numbers = Arrays.asList(10, 20, 30, 40);
+        Spliterator&lt;Integer&gt; sp = numbers.spliterator();
+
+        System.out.println(sp.hasCharacteristics(Spliterator.ORDERED));
+        System.out.println(sp.hasCharacteristics(Spliterator.DISTINCT));
+        System.out.println(sp.hasCharacteristics(Spliterator.SORTED));
+        System.out.println(sp.hasCharacteristics(Spliterator.SIZED));
+        System.out.println(sp.hasCharacteristics(Spliterator.SUBSIZED));
+        System.out.println(sp.hasCharacteristics(Spliterator.NONNULL));
+        System.out.println(sp.hasCharacteristics(Spliterator.IMMUTABLE));
+        System.out.println(sp.hasCharacteristics(Spliterator.CONCURRENT));
+    }
+}</code></pre>
+<h3>Output for Arrays.asList(10, 20, 30, 40)</h3>
+<pre><code>true   // ORDERED
+false  // DISTINCT
+false  // SORTED
+true   // SIZED
+true   // SUBSIZED
+false  // NONNULL
+false  // IMMUTABLE
+false  // CONCURRENT</code></pre>
+<h3>Checking several flags together</h3>
+<pre><code>boolean orderedAndSized = sp.hasCharacteristics(
+        Spliterator.ORDERED | Spliterator.SIZED);  // true</code></pre>
+<p>Bitwise OR combines the requested flags into one mask. The check returns true only when every requested flag is present.</p>
+<p><strong>Interview point.</strong> The example contains four unique numbers in ascending order, yet its spliterator reports false for DISTINCT and SORTED. Those results describe what the source guarantees across its supported contents. They do not imply that this particular list has duplicates or is out of order.</p></details></article>
+<article class="reference" id="cases"><h2>From partitions to parallel work</h2>
+<p>First trace a split on one thread. Then follow a banking calculation that can distribute independent partitions across workers.</p>
+<details id="split-example"><summary>Divide eight numbers into two partitions</summary>
+<pre><code>List&lt;Integer&gt; numbers = Arrays.asList(10, 20, 30, 40, 50, 60, 70, 80);
+Spliterator&lt;Integer&gt; sp1 = numbers.spliterator();
+Spliterator&lt;Integer&gt; sp2 = sp1.trySplit();
+
+System.out.println("First partition:");
+if (sp2 != null) {
+    sp2.forEachRemaining(System.out::println);
+}
+System.out.println("Second partition:");
+sp1.forEachRemaining(System.out::println);</code></pre>
+<p>The two spliterators cover different ranges of the same source without creating two lists. Both calls here run on the calling thread. <a href="#lab" data-lesson="3">Step through the first split ?</a></p></details>
+<details id="bank-example"><summary>Banking use case · risk scoring for 10 lakh transactions</summary>
+<p>A Spring Boot service has already loaded 1,000,000 transactions into memory. Each transaction can be scored independently. With an iterator, one thread visits each transaction and adds its score to a running total.</p>
+<pre><code>double totalRisk = 0;
+Iterator&lt;Transaction&gt; iterator = transactions.iterator();
+while (iterator.hasNext()) {
+    totalRisk += calculateRisk(iterator.next());
+}</code></pre>
+<p>A parallel stream can ask the collection’s spliterator to divide the input. Fork/Join tasks traverse the partitions, compute subtotals and combine them into one result.</p>
+<pre><code>double totalRisk = transactions.parallelStream()
+        .mapToDouble(transaction -&gt; calculateRisk(transaction))
+        .sum();</code></pre>
+<p><a href="#lab" data-lesson="11">Open the banking simulation</a> to compare a single traversal with four illustrative tasks. Actual task sizes, worker counts and execution order depend on the source and runtime. Several tasks can run on the same worker.</p>
+<p>Use a parallel stream for independent, CPU-intensive work when measurements justify it. Small inputs, inexpensive calculations, uneven partitions and scheduling overhead can favor sequential execution. Direct Spliterator usage is especially useful for custom data sources, streams and processing frameworks.</p></details></article>
+<article class="reference" id="production-questions"><h2>Production questions and answers</h2>
+<h3>Correctness and ordering</h3>
+<details open><summary>We score 10 lakh bank transactions. Will a parallel run give the same total, only faster?</summary>
+<p><strong>The total can stay the same. Speed depends on the workload.</strong> Suppose the input is a fixed snapshot, every transaction is scored once, and its score depends only on that transaction. If the scores are integers and the total fits in a <code>long</code>, adding four partition subtotals gives the same result as one iterator loop.</p>
+<pre><code>long totalRisk = transactions.parallelStream()
+        .mapToLong(tx -&gt; calculateRiskPoints(tx))
+        .sum();</code></pre>
+<p>The banking lesson gives 25,00,000 points in both modes. That demonstrates equivalence for its sample scores. Processing may finish sooner if each score requires substantial CPU work and spare cores are available. For a cheap calculation, splitting and combining can take longer than the loop.</p></details>
+<details><summary>Payroll totals differ by a few paise between runs. Did a partition lose an employee?</summary>
+<p>A small difference alone cannot establish that. Check the employee IDs and counts against the same payroll snapshot. If those match, examine the arithmetic. With <code>double</code>, combining subtotals in a different order can change rounding. For amounts already rounded to paise, sum integer paise in a sufficiently wide type. If the payroll rule requires rounding each employee’s pay, apply that rule before summing in both versions.</p></details>
+<details><summary>Our customer statement export has every row, but the dates are out of order. Why?</summary>
+<p>Parallel <code>forEach()</code> can emit a later partition first. If the source list is already in statement order, <code>forEachOrdered()</code> preserves that order when emitting rows. If the source has no defined order, sort by statement date and a stable tie-breaker such as transaction ID first. Writing to one ordered output can limit the speedup.</p></details>
+<details><summary>Our fraud-alert report sometimes has fewer rows after switching to parallelStream(). Where should we look?</summary>
+<p>Check whether workers call <code>add()</code> on the same ordinary <code>ArrayList</code>. Concurrent writes can lose entries even when every transaction was visited. Express the result as a collection operation so the stream handles accumulation.</p>
+<pre><code>List&lt;Transaction&gt; alerts = transactions.parallelStream()
+        .filter(tx -&gt; isFraudAlert(tx))
+        .toList();  // Java 16+</code></pre>
+<p>Compare the resulting transaction IDs with a sequential run on the same input. A matching row count alone can hide a missing ID and a duplicate.</p></details>
+<details><summary>Can we split a bank ledger to calculate the balance after every transaction?</summary>
+<p>The final balance and the balance after each posting are different requirements. If the opening balance is ₹100, a ₹30 debit followed by a ₹10 credit produces balances of ₹70 and ₹80. A worker starting the credit partition needs the closing balance of the preceding partition to produce ₹80. A sequential pass in posting order is the straightforward implementation. An independent sum of signed amounts suffices when you only need the final balance and no posting rule depends on an intermediate balance.</p></details>
+<h3>Concurrency and performance</h3>
+<details><summary>We split a customer list in half. Why does one thread still do all the work?</summary>
+<p><code>trySplit()</code> transfers some remaining customers to a second spliterator. If the same method then calls <code>forEachRemaining</code> on each half in turn, both calls execute on its thread. For independent CPU work, a parallel stream can schedule partitions across workers. A worker may process several partitions.</p></details>
+<details><summary>A Spring Boot endpoint calls a remote service for each customer. Will a parallel stream reduce latency?</summary>
+<p>The workers spend much of their time waiting for network responses. More concurrent calls can exhaust the connection pool or trigger the remote service’s rate limit. If the provider supports a batch lookup, measure that first. Otherwise bound the number of in-flight calls to what the pool and provider can sustain, and compare latency and error rates under realistic request traffic.</p></details>
+<details><summary>Can four workers use trySplit() to read separate quarters of one database cursor?</summary>
+<p>A forward-only cursor advances through one result sequence. Wrapping it in a spliterator does not create four independent database queries. For a sequential export, read rows in batches. If parallel database reads are needed, design separate queries over non-overlapping key ranges with a consistent snapshot, and verify that the combined ranges cover all expected rows.</p></details>
+<details><summary>The parallel job wins on my laptop. How do we decide whether to deploy it?</summary>
+<p>Run both implementations on the same representative data with the service’s production CPU quota. Warm up the JVM, repeat the runs, and check the results for equality using the business rule. Then measure under concurrent traffic. A shorter batch time can still come at the cost of slower customer requests. Compare batch duration, throughput, and the 95th-percentile request latency before deciding.</p></details>
+</article><footer><a href="#top">Back to the guide ?</a></footer></main>
+<script>
+const lessons = [
+  ['Basic traversal','BasicTraversal','Advance twice, then call again to see what an exhausted spliterator returns.',['Asha','Ravi']],
+  ['Remaining elements','RemainingElements','Visit Monday individually, then consume the rest in one call.',['Monday','Tuesday','Wednesday']],
+  ['Size estimate','SizeEstimate','Inspect the remaining size before and after consuming elements.',['Red','Green','Blue']],
+  ['First split','FirstSplit','Split eight numbers into two ranges, then print each partition on the same thread.',[10,20,30,40,50,60,70,80]],
+  ['Characteristics','Characteristics','Choose a source and inspect its guarantees before traversal.',['tea','tea']],
+  ['Recursive splitting','RecursiveSplitting','Divide groups larger than two. Visit the prefix before returning to the suffix.',[1,2,3,4,5,6]],
+  ['Primitive traversal','PrimitiveTraversal','Follow the IntConsumer calls inside one forEachRemaining operation.',[70,80,90]],
+  ['Stream support','StreamSupport','Compare how the same prices contribute to a sequential or parallel sum.',[10,20,30,40]],
+  ['Employee onboarding','EmployeeOnboarding','The team lead reviews the first hire. HR receives the remaining employee records.',['Asha · Engineering','Ravi · Sales','Meera · Finance']],
+  ['Customer callbacks','CustomerCallbacks','Split the callback queue between Maya and Ben, then read their assignments.',['Diya · Delivery date','Omar · Missing invoice','Neha · Return pickup','Arun · Address change']],
+  ['Employee payroll','EmployeePayroll','Filter approved timesheets by department and add each matching employee’s gross pay.',[
+    {name:'Asha',dept:'Support',hours:8,rate:500},{name:'Ravi',dept:'Sales',hours:6,rate:600},{name:'Meera',dept:'Support',hours:5,rate:400}]],
+  ['Bank transaction risk',null,'Score 10 lakh transactions already in memory. Each card represents 250,000 transactions with the indicated toy score per transaction.',[1,2,3,4]]
+];
+const $ = id => document.getElementById(id);
+const number = n => String(n).padStart(2,'0');
+function element(tag, value, className) {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  if (className) node.className = className;
+  return node;
+}
+// Record each transition so Back and Reset can restore even a consumed batch.
+function buildFrames(index, choice) {
+  const data = index === 4 && choice === 'Arrays.asList' ? [10,20,30,40] : lessons[index][3];
+  const group = choice === 'HashSet' ? [...new Set(data)] : [...data];
+  const first = index === 9 ? 'Ben’s queue' : 'Original';
+  const lanes = new Map([[first, group]]);
+  const frames = [];
+  function record(call, note, output = []) {
+    frames.push({call, note, output, lanes:Array.from(lanes, ([name, items]) => [name,[...items]])});
+  }
+  function advance() {
+    const available = group.length > 0;
+    const item = group.shift();
+    record('tryAdvance(action)', available ? 'The action receives one element. The cursor moves forward.' : 'The queue is empty. The action is skipped.',
+      available ? [String(item),'Returned true'] : ['Returned false']);
+  }
+  function drain(name = first, prefix = 'Visited') {
+    const items = lanes.get(name).splice(0);
+    record('forEachRemaining(action)', 'One call visits everything still owned by ' + name + '.',items.map(x => prefix + ': ' + x));
+  }
+  function split(name, prefix) {
+    const items = lanes.get(name);
+    lanes.set(prefix, items.splice(0,Math.floor(items.length / 2)));
+    record('trySplit()', prefix + ' receives the prefix. ' + name + ' keeps the suffix.');
+  }
+  const iteratorMode = index === 11 && choice === 'Iterator';
+  record(iteratorMode ? 'transactions.iterator()' : 'spliterator()', 'A fresh traversal is positioned before its first element.');
+  switch(index) {
+    case 0: advance(); advance(); advance(); break;
+    case 1: advance(); drain(); advance(); break;
+    case 2: {
+      const inspect = () => record('estimateSize()', 'For this list the estimate tracks the remaining count.',[String(group.length)]);
+      inspect(); advance(); inspect(); drain(); inspect(); break;
+    }
+    case 3: {
+      split(first,'Returned prefix');
+      for (const [name,heading] of [['Returned prefix','First partition:'],[first,'Second partition:']]) {
+        const values = lanes.get(name).splice(0);
+        record('forEachRemaining(System.out::println)', 'Print the elements owned by ' + name + '.',[[heading,...values].join('\n')]);
+      }
+      break;
+    }
+    case 4: {
+      const set = choice === 'HashSet';
+      const reported = set ? ['DISTINCT','SIZED'] : ['ORDERED','SIZED','SUBSIZED'];
+      for (const flag of ['ORDERED','DISTINCT','SORTED','SIZED','SUBSIZED','NONNULL','IMMUTABLE','CONCURRENT']) {
+        const present = reported.includes(flag);
+        record('hasCharacteristics(' + flag + ')', choice + (present ? ' reports ' : ' does not report ') + flag + '.', [String(present)]);
+      }
+      record('hasCharacteristics(ORDERED | SIZED)', 'Both requested flags must be present.',[String(reported.includes('ORDERED') && reported.includes('SIZED'))]);
+      record('getExactSizeIfKnown()', 'This fresh source reports SIZED.',[String(group.length)]); break;
+    }
+    case 5: {
+      let parts = 0;
+      function visit(name) {
+        if (lanes.get(name).length > 2) {
+          const prefix = 'Prefix ' + (++parts);
+          split(name,prefix); visit(prefix); visit(name);
+        } else drain(name);
+      }
+      visit(first); break;
+    }
+    case 6:
+      while (group.length) record('IntConsumer.accept(int)', 'Inside forEachRemaining, the primitive consumer receives the next score.',['Score: ' + group.shift()]);
+      break;
+    case 7: {
+      if (choice === 'Parallel') split(first,'Returned prefix');
+      let total = 0;
+      for (const [name,items] of lanes) {
+        const subtotal = items.splice(0).reduce((a,b) => a+b,0);
+        total += subtotal;
+        record('mapToInt(...).sum()', 'Sum the prices owned by ' + name + '.',['Subtotal: ' + subtotal]);
+      }
+      record('sum()', choice === 'Parallel' ? 'Combine the subtotals. This illustrates one possible partitioning.' : 'All prices were processed in one traversal.',['Total: ' + total]); break;
+    }
+    case 8:
+      record('pending.tryAdvance(review)', 'The team lead takes one employee record.',['Team lead review: ' + group.shift()]);
+      record('pending.getExactSizeIfKnown()', 'Count the hires still waiting for HR.',['Hires left: ' + group.length]);
+      drain(first,'HR review'); break;
+    case 9: split(first,'Maya’s queue'); drain('Maya’s queue','Maya calls'); drain(first,'Ben calls'); break;
+    case 10: {
+      let total = 0;
+      while (group.length) {
+        const sheet = group.shift();
+        if (sheet.dept === choice) {
+          const pay = sheet.hours * sheet.rate;
+          total += pay;
+          record('filter(...).mapToLong(Timesheet::grossPayRupees)', sheet.name + ' matches ' + choice + '.',['₹' + sheet.rate + ' × ' + sheet.hours + ' hours = ₹' + pay]);
+        } else record('filter(...)', sheet.name + ' belongs to ' + sheet.dept + ' and is skipped.');
+      }
+      record('sum()', 'Add the matching amounts. The board shows one possible processing order.',['Gross payroll: ₹' + total]); break;
+    }
+    case 11: {
+      if (!iteratorMode) {
+        split(first,'Lower half');
+        split('Lower half','First quarter');
+        split(first,'Third quarter');
+      }
+      let total = 0;
+      for (const [name,batches] of lanes) {
+        let subtotal = 0;
+        while (batches.length) {
+          const score = batches.shift();
+          subtotal += 250000 * score;
+          record(iteratorMode ? 'iterator.next() → calculateRisk(...)' : 'mapToDouble(calculateRisk)',
+            'This step groups 250,000 individual visits with a score of ' + score + ' each.',
+            [name + ' subtotal: ' + subtotal.toLocaleString('en-IN')]);
+        }
+        total += subtotal;
+      }
+      record(iteratorMode ? 'return totalRisk' : 'sum()', iteratorMode ? 'One thread accumulated all scores.' : 'Combine the four task subtotals.',
+        ['Total risk points: ' + total.toLocaleString('en-IN')]);
+      break;
+    }
+  }
+  return frames;
+}
+let selected = 0, position = 0, frames = [];
+function render() {
+  const frame = frames[position];
+  $('board').replaceChildren();
+  for (const [name,items] of frame.lanes) {
+    const lane = element('div','','lane');
+    lane.append(element('strong',name + ' · ' + (selected === 11 ? (items.length * 250000).toLocaleString('en-IN') + ' transactions' : items.length) + ' remaining'));
+    const chips = element('div','','chips');
+    for (const item of items) {
+      let label = item;
+      if (selected === 11) label = 'Batch ' + item + ' · score ' + item;
+      else if (typeof item === 'object') label = item.name + ' · ' + item.dept + ' · ' + item.hours + 'h × ₹' + item.rate;
+      chips.append(element('span',label,'chip'));
+    }
+    if (!items.length) chips.append(element('span','Empty','empty'));
+    lane.append(chips); $('board').append(lane);
+  }
+  $('operation').textContent = frame.call; $('note').textContent = frame.note;
+  $('count').textContent = 'Step ' + position + ' / ' + (frames.length-1);
+  $('back').disabled = $('reset').disabled = position === 0;
+  $('step').disabled = position === frames.length-1;
+  const list = element('ol','');
+  for (const entry of frames.slice(1,position+1)) {
+    list.append(element('li',entry.call + ' → ' + (entry.output.length ? entry.output.join(' · ') : entry.note)));
+  }
+  $('log').replaceChildren(position ? list : element('span','Waiting for the first step.','empty'));
+}
+const choices = {4:['Source','Arrays.asList','ArrayList','HashSet'],7:['Stream','Sequential','Parallel'],10:['Department','Support','Sales'],11:['Execution','Iterator','Parallel stream']};
+function selectLesson(index) {
+  selected = index;
+  const [title,suffix,goal] = lessons[index];
+  $('title').textContent = title; $('goal').textContent = goal;
+  const example = index === 3 ? 'split-example' : index === 11 ? 'bank-example' : null;
+  $('source').href = example ? '#' + example : 'Spliterator' + number(index+1) + suffix + '.java';
+  $('source').textContent = example ? 'Read this Java example ↓' : 'Open Java source ↗';
+  $('source').onclick = example ? () => { $(example).open = true; } : null;
+  document.querySelectorAll('#lessons button').forEach((button,i) => button.setAttribute('aria-current',String(i === index)));
+  $('options').replaceChildren();
+  const settings = choices[index];
+  if (settings) {
+    const label = element('label',settings[0]);
+    const select = element('select','');
+    for (const option of settings.slice(1)) select.append(element('option',option));
+    select.onchange = () => start(select.value);
+    label.append(select); $('options').append(label);
+  }
+  start(settings?.[1]);
+}
+function start(choice) { position = 0; frames = buildFrames(selected,choice); render(); }
+lessons.forEach(([title],i) => {
+  const groupTitle = {0:'Traversal and splitting',6:'Primitives and streams',8:'Workplace examples'}[i];
+  if (groupTitle) $('lessons').append(element('div',groupTitle,'group'));
+  const button = element('button','');
+  button.append(element('span',number(i+1)),document.createTextNode(title));
+  button.onclick = () => selectLesson(i);
+  $('lessons').append(button);
+});
+$('step').onclick = () => { if (position < frames.length-1) position++; render(); };
+$('back').onclick = () => { if (position > 0) position--; render(); };
+$('reset').onclick = () => { position = 0; render(); };
+document.querySelectorAll('[data-lesson]').forEach(link => {
+  link.addEventListener('click', () => selectLesson(Number(link.dataset.lesson)));
+});
+selectLesson(0);
+</script>
+</body>
+</html>

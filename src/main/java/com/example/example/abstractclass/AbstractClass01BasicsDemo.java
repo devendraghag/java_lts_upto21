@@ -1,6 +1,8 @@
 package com.example.example.abstractclass;
 
-/** Demonstrates an abstract class with shared state, concrete, and abstract methods. */
+/**
+ * Demonstrates an abstract class with shared state, concrete, and abstract methods.
+ */
 public class AbstractClass01BasicsDemo {
     public static void main(String[] args) {
         Vehicle vehicle = new ElectricCar("E-100");

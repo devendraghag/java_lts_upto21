@@ -1,4 +1,4 @@
-package com.example.comparable;
+package com.example.example.comparable;
 
 public class Comparable17CompareToBooleanExpressions {
     record Score(int n) implements Comparable<Score> {

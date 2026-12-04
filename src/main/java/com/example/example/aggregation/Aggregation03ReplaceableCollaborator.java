@@ -1,4 +1,4 @@
-package com.example.aggregation;
+package com.example.example.aggregation;
 
 /** An aggregation can be supplied and replaced from outside its owner. */
 public class Aggregation03ReplaceableCollaborator {
